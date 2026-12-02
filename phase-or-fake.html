@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase or Fake?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap">
+<style>
+/* Layout: one centered column; a post card like the worksheet's for each question, then a two-column answer review (post + animated evidence). */
+:root{
+  --sky:#0E1630; --panel:#17224A; --panel-2:#1F2C5C; --line:#30407A;
+  --text:#F3F1E8; --muted:#B9C1DB; --card:#F3F1E8; --ink:#0E1630; --ink-soft:#4A5273;
+  --blue:#3E6FE0; --blue-ink:#2A56C6; --gold:#F2C14E;
+  --right:#62C792; --wrong:#F2896C;
+  --display:"Lexend","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--sky)}
+body{color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(243,241,232,.55), transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 12%, rgba(243,241,232,.5), transparent 60%),
+    radial-gradient(1px 1px at 64% 40%, rgba(243,241,232,.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 30% 72%, rgba(243,241,232,.4), transparent 60%),
+    radial-gradient(1px 1px at 90% 80%, rgba(243,241,232,.45), transparent 60%),
+    radial-gradient(120% 70% at 75% 0%, #1A2758, var(--sky) 65%);
+  background-color:var(--sky); min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding-block:18px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.brand{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.2px}
+.brand span{color:var(--gold)}
+.dots{display:flex;gap:8px;align-items:center}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:transparent}
+.dot.done{background:var(--gold);border-color:var(--gold)}
+.dot.here{outline:3px solid rgba(242,193,78,.35);outline-offset:2px}
+.count{font-size:14px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(44px,8vw,80px);font-weight:700}
+h2{font-size:clamp(28px,4.5vw,40px);font-weight:700}
+p{margin:0}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+
+/* Start */
+.start{display:grid;gap:22px;max-width:760px;margin:3vh auto 0}
+.start .lead{font-size:20px;color:var(--muted);max-width:60ch}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 22px;display:grid;gap:6px}
+.box b{font-family:var(--display);font-weight:600;color:var(--gold);font-size:15px;letter-spacing:.6px;text-transform:uppercase}
+.box ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel-2);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--muted)}
+.how strong{display:block;color:var(--text);font-family:var(--display);font-size:17px;margin-bottom:2px}
+@media (max-width:640px){.how{grid-template-columns:1fr}}
+
+/* Buttons */
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;padding:14px 26px;font-family:var(--display);font-weight:600;font-size:18px;background:var(--gold);color:var(--ink);transition:transform .12s ease, opacity .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+.btn.small{padding:9px 18px;font-size:15px}
+.btn:focus-visible,.pick:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--muted)}
+.link{background:none;border:0;color:var(--gold);font-weight:600;text-decoration:underline;padding:4px}
+
+/* Post */
+.ask{display:grid;gap:18px;max-width:620px;margin:0 auto}
+.together{background:var(--gold);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:700;text-align:center}
+.feedwrap{background:#243262;border-radius:28px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.feed{display:flex;justify-content:space-between;align-items:center;padding:4px 10px 10px;font-size:14px;font-weight:600;color:var(--muted)}
+.feed b{font-family:var(--display);color:var(--text);font-size:18px}
+.post{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px}
+.who{display:flex;align-items:center;gap:12px;font-weight:700}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--blue);flex:none;display:grid;place-items:center}
+.avatar svg{width:24px;height:24px}
+.post .text{font-size:20px;line-height:1.4}
+.pic{border-radius:12px;overflow:hidden;line-height:0;background:#141A2E}
+.pic svg{width:100%;height:auto;display:block}
+.pic .plab{font:700 36px var(--body);fill:#FFFFFF;paint-order:stroke;stroke:rgba(14,22,48,.55);stroke-width:6px;stroke-linejoin:round}
+.pic .glab{font:700 36px var(--body);fill:#FFFFFF}
+.replay{display:flex;justify-content:flex-end;margin-top:-4px}
+.onpaper{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px;color:var(--muted)}
+.onpaper strong{color:var(--text)}
+.q{font-family:var(--display);font-size:26px;font-weight:700;text-align:center}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{border:3px solid var(--line);background:var(--panel);color:var(--text);border-radius:18px;padding:16px 12px;display:grid;gap:2px;justify-items:center;transition:border-color .15s, background .15s}
+.pick .big{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:2px}
+.pick .small{font-size:14px;color:var(--muted)}
+.pick[aria-checked="true"].phase{border-color:var(--blue);background:var(--blue)}
+.pick[aria-checked="true"].fake{border-color:var(--gold);background:var(--gold);color:var(--ink)}
+.pick[aria-checked="true"] .small{color:inherit}
+
+/* Review */
+.review{display:grid;gap:18px;max-width:720px;margin:0 auto}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.row .n{font-family:var(--display);font-weight:700;color:var(--gold)}
+.row .h{font-weight:600;overflow-wrap:anywhere}
+.chip{font-family:var(--display);font-weight:700;letter-spacing:1.5px;font-size:15px;border-radius:10px;padding:4px 12px;border:2px solid}
+.chip.PHASE{background:var(--blue);border-color:var(--blue);color:var(--text)}
+.chip.FAKE{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.chip.none{background:transparent;border-color:var(--line);color:var(--muted)}
+.mark{font-weight:700;font-size:15px;white-space:nowrap}
+.mark.ok{color:var(--right)} .mark.no{color:var(--wrong)}
+.pen{display:flex;gap:12px;align-items:center;background:var(--panel-2);border-radius:14px;padding:12px 16px;font-weight:600}
+.pen svg{flex:none;width:28px;height:28px}
+@media (max-width:560px){.row{grid-template-columns:auto minmax(0,1fr) auto}.row .act{grid-column:1/-1;justify-self:start}}
+
+/* Results */
+.score{display:grid;gap:8px;text-align:center;justify-items:center;padding:8px 0 4px}
+.score .big{font-family:var(--display);font-weight:700;font-size:clamp(56px,10vw,96px);line-height:1}
+.explain{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media (max-width:820px){.explain{grid-template-columns:1fr}}
+.left{display:grid;gap:14px}
+.verdict{display:grid;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.verdict .line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.stage{display:grid;gap:12px}
+.art{background:var(--panel);border-radius:22px;overflow:hidden;line-height:0;border:1px solid var(--line)}
+.art svg{width:100%;height:auto;display:block}
+.art .lab{font:600 26px var(--body);fill:var(--text);paint-order:stroke;stroke:var(--sky);stroke-width:7px;stroke-linejoin:round}
+.art .glab{font:700 36px var(--body);fill:#FFFFFF}
+.note{background:var(--card);color:var(--ink);border-radius:18px;padding:16px 20px;display:grid;gap:8px}
+.note b{font-size:13px;letter-spacing:1.8px;text-transform:uppercase;color:var(--blue-ink)}
+.note p{font-size:19px;line-height:1.45}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.share{display:grid;gap:18px;max-width:760px;margin:4vh auto 0;text-align:center;justify-items:center}
+.share .qs{display:grid;gap:12px;width:100%}
+.share .qs p{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;font-family:var(--display);font-size:clamp(22px,3.4vw,30px);font-weight:600}
+@media (prefers-reduced-motion: reduce){.btn,.pick{transition:none}}
+</style>
+</head>
+<body style="margin:0">
+
+<div class="wrap">
+  <header>
+    <div class="brand">Phase <span>or</span> Fake?</div>
+    <div class="dots" id="dots" aria-label="Progress"></div>
+  </header>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+(() => {
+  // ---------- Content: matches the "Phase or Fake? Fact-Check the Feed" worksheet and answer key ----------
+  const POSTS = [
+    { handle: "@goldenhour_gabe", text: "Sunset tonight was unreal. Caught the crescent Moon right above it 🌅🌙", ans: "FAKE",
+      key: "The lit side of the Moon always faces the Sun. The Sun is setting in the west, so the crescent should be lit on the side facing the Sun (the lower left, toward the west), not on the side facing away." },
+    { handle: "@moon_mythbuster", text: "Fun fact: the Moon has phases because Earth’s shadow covers part of it. The bigger the shadow, the thinner the Moon.", ans: "FAKE",
+      key: "Phases are not caused by Earth’s shadow. Half of the Moon is always lit by the Sun, and phases are how much of that lit half we can see from Earth as the Moon revolves. Earth’s shadow on the Moon is a lunar eclipse, which only happens at some full moons." },
+    { handle: "@skywatch_sam", text: "Full Moon coming up in the east while the Sun goes down in the west. Perfect timing 🌕", ans: "PHASE",
+      key: "At full moon, Earth is between the Sun and the Moon, so the Moon is on the opposite side of the sky from the Sun. It rises in the east as the Sun sets in the west." },
+    { handle: "@beach_day_bri", text: "Craziest tides I’ve ever seen today. Super high high tides and super low low tides. Of course it’s a full Moon.", ans: "PHASE",
+      key: "At full moon (and new moon), the Sun, Earth, and Moon line up and their pulls combine, causing spring tides: extra high high tides and extra low low tides (the greatest tidal range)." },
+    { handle: "@night_lens_nia", text: "No edits!! A star shining right through the dark part of the crescent Moon ✨", ans: "FAKE",
+      key: "The dark part of the crescent is still the solid Moon; it just isn’t lit by the Sun. It blocks any star behind it, so a star can’t shine through it." },
+    { handle: "@wny_weather_watch", text: "Full Moon tonight, and don’t forget your eclipse glasses for the solar eclipse tomorrow afternoon! 🌞🌑", ans: "FAKE",
+      key: "A solar eclipse can only happen at new moon, when the Moon is between the Sun and Earth. A full Moon tonight means the Moon is on the opposite side of Earth, so a solar eclipse tomorrow is impossible. (The next new moon is about two weeks away.)" },
+  ];
+
+  // ---------- State ----------
+  const S = { view: "start", i: 0, picks: Array(6).fill(null) };
+
+  // ---------- Drawing helpers ----------
+  const C = { sky: "#0E1630", panel: "#17224A", text: "#F3F1E8", gold: "#F2C14E", blue: "#3E6FE0", land: "#7FA0E8", lit: "#F3F1E8", dark: "#4A5270" };
+  // The worksheet's picture colors
+  const PC = { sky1: "#5C6F9B", sky3: "#6C84B0", night: "#141A2E", band1: "#A58F80", band2: "#C8956F", ground: "#2F3A2A", sun: "#FFD24A",
+               lit: "#F2F0DE", dark1: "#454456", dark5: "#2A3042", shade: "#050918", sand: "#CDB487", wood: "#6B4E2E", sea: "#3E6FE0" };
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, p) => a + (b - a) * p;
+  const eo = x => 1 - Math.pow(1 - x, 3);
+  const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const eob = x => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const f = n => (+n).toFixed(1);
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  function moonPath(r, k) {
+    k = clamp(k);
+    const a = Math.abs(r * (2 * k - 1)), sw = k < .5 ? 0 : 1;
+    return `M0 ${-r} A${r} ${r} 0 0 1 0 ${r} A${f(a)} ${r} 0 0 ${sw} 0 ${-r} Z`;
+  }
+  // Moon at (0,0): a solid disk with its sunlit part (k = fraction lit) turned by deg (0 = lit on the right).
+  const moon = (r, k, deg, dark = C.dark, lit = C.lit) => `<circle r="${r}" fill="${dark}"/><path d="${moonPath(r, k)}" transform="rotate(${f(deg)})" fill="${lit}"/>`;
+  const sun = r => `<circle r="${f(r * 1.7)}" fill="${C.gold}" opacity=".12"/><circle r="${f(r * 1.3)}" fill="${C.gold}" opacity=".22"/><circle r="${r}" fill="${C.gold}"/>`;
+  // Earth from above the North Pole; night half faces away from the Sun (Sun on the left unless flip).
+  const earth = (r, flip) => `<circle r="${r}" fill="${C.blue}"/><path d="M${f(-r * .55)} ${f(-r * .5)} q${f(r * .35)} ${f(-r * .25)} ${f(r * .62)} ${f(r * .08)} q${f(-r * .08)} ${f(r * .42)} ${f(-r * .46)} ${f(r * .36)} z M${f(r * .1)} ${f(r * .25)} q${f(r * .3)} ${f(-r * .1)} ${f(r * .45)} ${f(r * .15)} q${f(-r * .15)} ${f(r * .35)} ${f(-r * .4)} ${f(r * .2)} z" fill="${C.land}"/>` +
+    `<path d="M0 ${-r} A${r} ${r} 0 0 1 0 ${r} Z" transform="rotate(${flip ? 180 : 0})" fill="${C.sky}" opacity=".6"/>`;
+  const star5 = (x, y, s) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * .45 : s; d += (i ? "L" : "M") + f(x + r * Math.cos(a)) + " " + f(y + r * Math.sin(a)); } return `<path d="${d}Z" fill="#FFFFFF"/>`; };
+  const r5 = rng(5); let NSTARS = "";
+  for (let i = 0; i < 44; i++) NSTARS += `<circle cx="${f(r5() * 993)}" cy="${f(r5() * 450)}" r="${f(2 + r5() * 3)}" fill="#FFFFFF"/>`;
+  const ground = () => `<rect y="478" width="993" height="84" fill="${PC.ground}"/>`;
+  const glab = (x, txt) => `<text class="glab" x="${x}" y="533" text-anchor="middle">${txt}</text>`;
+  const plab = (x, y, txt, op = 1, anchor = "start") => op <= 0.01 ? "" : `<text class="plab" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${txt}</text>`;
+  const lab = (x, y, txt, op = 1, anchor = "start") => op <= 0.01 ? "" : `<text class="lab" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${txt}</text>`;
+  const dash = (d, op, w = 5) => op <= 0.01 ? "" : `<path d="${d}" fill="none" stroke="${C.gold}" stroke-width="${w}" stroke-dasharray="14 12" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+
+  // The three worksheet pictures, redrawn so they can move. Each ends on the exact picture from the paper.
+  // Post 1: West on the left, Sun setting at lower left, crescent lit on the right (the side away from the Sun).
+  const paper1 = (sunY, moonOp, deg) => `<rect width="993" height="562" fill="${PC.sky1}"/><rect y="367" width="993" height="36" fill="${PC.band1}"/><rect y="403" width="993" height="75" fill="${PC.band2}"/>` +
+    `<circle cx="164" cy="${f(sunY)}" r="68" fill="${PC.sun}"/><g transform="translate(386 293)" opacity="${moonOp.toFixed(2)}">${moon(55, .28, deg, PC.dark1, PC.lit)}</g>` + ground() + glab(164, "West") + glab(836, "East");
+  // Post 3: East on the left with the full Moon; West on the right with the Sun setting.
+  const GLOW = ["#7F88A6", "#8C8C9F", "#968F98", "#A19390", "#AA9688", "#B39C88"];
+  const paper3 = (sunY, moonY) => `<rect width="993" height="562" fill="${PC.sky3}"/>` + GLOW.map((c, i) => `<rect x="${497 + i * 82}" y="373" width="83" height="105" fill="${c}"/>`).join("") +
+    `<circle cx="866" cy="${f(sunY)}" r="68" fill="${PC.sun}"/><circle cx="152" cy="${f(moonY)}" r="62" fill="${PC.lit}"/>` + ground() + glab(152, "East") + glab(866, "West");
+  // Post 5: night sky, big crescent lit on the right, a white star inside the dark part.
+  const paper5 = (starX, starS, starFront) => { const st = star5(starX, 225, 20 * starS);
+    return `<rect width="993" height="562" fill="${PC.night}"/>${NSTARS}` + (starFront ? "" : st) + `<g transform="translate(497 250)">${moon(160, .225, 0, PC.dark5, PC.lit)}</g>` + (starFront ? st : "") + ground(); };
+
+  // ---------- Post clips: what each person is claiming (shown before answering; no answers here) ----------
+  const CLIPS = [
+    { dur: 4, draw: t => paper1(lerp(425, 478, eio(seg(t, 0, 3.8))), eo(seg(t, .3, 1.4)), 0) },
+    { dur: 4.5, draw: t => { const x = lerp(1120, 640, eio(seg(t, .5, 4)));
+      return `<rect width="993" height="562" fill="${PC.night}"/>${NSTARS}<g transform="translate(430 281)">${moon(160, 1, 0, PC.dark5, PC.lit)}</g>` +
+        `<circle cx="${f(x)}" cy="281" r="230" fill="${PC.shade}" opacity=".94"/>` + plab(f(x + 60), 292, "Earth’s shadow?", eo(seg(t, .6, 1.2)), "middle"); } },
+    { dur: 4.5, draw: t => { const go = eio(seg(t, .2, 4.3)); return paper3(lerp(420, 478, go), lerp(520, 410, go)); } },
+    { dur: 5, draw: t => { const s = Math.sin(2 * Math.PI * seg(t, .3, 4.8)), lvl = 372 - 110 * s;
+      return `<rect width="993" height="562" fill="${PC.night}"/>${NSTARS}<g transform="translate(830 110)">${moon(55, 1, 0, PC.dark5, PC.lit)}</g>` +
+        `<path d="M0 330 L993 520 V562 H0 Z" fill="${PC.sand}"/><rect x="672" y="190" width="28" height="372" fill="${PC.wood}"/>` +
+        [250, 310, 370, 430, 490].map(y => `<rect x="660" y="${y}" width="52" height="6" fill="#E9DCC0"/>`).join("") +
+        `<path d="M0 ${f(lvl)} q60 -12 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 V562 H0 Z" fill="${PC.sea}" opacity=".88"/>` +
+        plab(40, 70, "Super high tide", clamp((s - .7) * 4)) + plab(40, 70, "Super low tide", clamp((-s - .7) * 4)); } },
+    { dur: 4, draw: t => paper5(435, 1 + .35 * Math.sin(t * 4) * (1 - seg(t, 3, 4)), true) },
+    { dur: 5.2, draw: t => { const d = seg(t, 2, 2.6), mx = lerp(720, 497, eio(seg(t, 2.8, 4.9)));
+      const night = `<rect width="993" height="562" fill="${PC.night}"/>${NSTARS}<g transform="translate(497 250)">${moon(110, 1, 0, PC.dark5, PC.lit)}</g>` + ground() + plab(40, 70, "Tonight");
+      const day = `<rect width="993" height="562" fill="${PC.sky3}"/><circle cx="497" cy="250" r="110" fill="${PC.sun}"/><circle cx="${f(mx)}" cy="250" r="110" fill="#1A2448"/>` + ground() + plab(40, 70, "Tomorrow afternoon?");
+      return `<g opacity="${(1 - d).toFixed(2)}">${night}</g><g opacity="${d.toFixed(2)}">${day}</g>`; } },
+  ];
+
+  // ---------- Evidence animations (only after Check answers; each plays once) ----------
+  function space() {
+    const arrow = y => `<path d="M150 ${y} H290 m-18 -12 l18 12 l-18 12" fill="none" stroke="${C.gold}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+    return `<rect width="960" height="600" fill="${C.panel}"/><g transform="translate(-40 300)">${sun(150)}</g>${arrow(110)}${arrow(490)}` +
+      `<circle cx="520" cy="300" r="200" fill="none" stroke="rgba(243,241,232,.45)" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round"/><g transform="translate(520 300)">${earth(46)}</g>`;
+  }
+  const PAPER = "0 0 993 562", SPACE = "0 0 960 600";
+  const ANIMS = [
+    // 1. The worksheet picture; the lit side turns to face the setting Sun.
+    { vb: PAPER, dur: 5, draw: t => { const turn = eio(seg(t, .8, 2.6));
+      return paper1(478, 1, lerp(0, 140.2, turn)) + dash("M336 335 L225 427", .95 * eo(seg(t, 2.7, 3.2))) +
+        lab(386, 205, "As posted", 1 - seg(t, .5, .8), "middle") + lab(386, 205, "Fixed: the lit side faces the Sun", eo(seg(t, 2.6, 3.1)), "middle"); } },
+    // 2. From above: the Moon orbits with its sunlit half always toward the Sun; inset shows the phase from Earth.
+    { vb: SPACE, dur: 7.8, draw: t => {
+      const a = Math.PI + 2 * Math.PI * seg(t, .3, 7.5), mx = 520 + 200 * Math.cos(a), my = 300 - 200 * Math.sin(a);
+      return space() + `<g transform="translate(${f(mx)} ${f(my)})">${moon(26, .5, 180)}</g>` +
+        `<rect x="744" y="24" width="192" height="196" rx="22" fill="${C.sky}" opacity=".8"/><g transform="translate(840 122)">${moon(64, (1 + Math.cos(a)) / 2, Math.sin(a) < 0 ? 0 : 180)}</g>` +
+        lab(30, 64, "Sun") + lab(300, 56, "View from above Earth") + lab(166, 168, "Sunlight") + lab(520, 400, "Earth", 1, "middle") + lab(840, 256, "Seen from Earth", 1, "middle") +
+        lab(30, 566, "The sunlit half always faces the Sun", eo(seg(t, .8, 1.4))); } },
+    // 3. The worksheet picture in motion, plus a from-above inset: Moon, Earth, Sun in a line.
+    { vb: PAPER, dur: 5, draw: t => { const go = eio(seg(t, .2, 4.3)), on = eo(seg(t, 2.6, 3.2));
+      return paper3(lerp(420, 478, go), lerp(520, 410, go)) +
+        `<rect x="346" y="22" width="300" height="104" rx="18" fill="${C.sky}" opacity=".85"/>` + dash("M396 74 H596", .9 * on, 3) +
+        `<g transform="translate(396 74)">${moon(11, .5, 0)}</g><g transform="translate(496 74)">${earth(15, true)}</g><g transform="translate(596 74)">${sun(22)}</g>` +
+        lab(496, 164, "From above: Moon, Earth, Sun in a line", on, "middle") + lab(152, 316, "Full Moon rising", eo(seg(t, 1.4, 2)), "middle") + lab(866, 378, "Sun setting", eo(seg(t, 1.4, 2)), "middle"); } },
+    // 4. From above: Sun, Earth, full Moon line up; Earth's oceans bulge.
+    { vb: SPACE, dur: 4, draw: t => { const g = eob(seg(t, .6, 2));
+      return space() + dash("M120 300 H760", .85 * eo(seg(t, 0, .5)), 4) +
+        `<ellipse cx="520" cy="300" rx="${f(lerp(50, 86, g))}" ry="${f(lerp(50, 42, g))}" fill="#9DB6EE" opacity=".85"/><g transform="translate(520 300)">${earth(46)}</g>` +
+        `<g transform="translate(720 300)">${moon(30, .5, 180)}</g>` +
+        lab(30, 64, "Sun") + lab(560, 56, "Sun, Earth, and Moon in a line", eo(seg(t, .2, .7)), "middle") + lab(520, 404, "Earth", 1, "middle") + lab(720, 372, "Full Moon", 1, "middle") +
+        lab(520, 226, "Bulging oceans", eo(seg(t, 2, 2.5)), "middle") + lab(30, 566, "Pulls combine: spring tides", eo(seg(t, 2.6, 3.1))); } },
+    // 5. The worksheet picture; a real star drifts behind the Moon and is blocked by the dark part.
+    { vb: PAPER, dur: 6.6, draw: t => { const x = lerp(960, 30, seg(t, .3, 6.3));
+      return paper5(x, 1, false) + `<circle cx="497" cy="250" r="174" fill="none" stroke="${C.gold}" stroke-width="5" stroke-dasharray="14 12" opacity="${(.95 * eo(seg(t, 1.2, 1.8))).toFixed(2)}"/>` +
+        lab(497, 455, "Dark part: still solid Moon", eo(seg(t, 1.3, 1.9)), "middle") + lab(965, 120, "The star is hidden", eo(seg(t, 2.35, 2.6)) * (1 - seg(t, 4.2, 4.45)), "end"); } },
+    // 6. From above: full Moon tonight; it takes about two weeks to reach new Moon.
+    { vb: SPACE, dur: 5.6, draw: t => {
+      const p = seg(t, .8, 4.4), a = Math.PI * eio(p), mx = 520 + 200 * Math.cos(a), my = 300 - 200 * Math.sin(a);
+      return space() + `<path d="M350 286 L476 297 L476 303 L350 314 Z" fill="${C.sky}" stroke="${C.gold}" stroke-width="2" stroke-dasharray="6 6" opacity="${(.9 * eo(seg(t, 4.5, 5))).toFixed(2)}"/>` +
+        `<g transform="translate(${f(mx)} ${f(my)})">${moon(28, .5, 180)}</g>` +
+        lab(30, 64, "Sun") + lab(520, 404, "Earth", 1, "middle") + lab(560, 56, "Days after full Moon: " + Math.round(14.8 * eio(p)), eo(seg(t, .5, .8)), "middle") +
+        lab(720, 372, "Tonight: full Moon", 1 - seg(t, .6, .9), "middle") + lab(320, 372, "About 2 weeks later: new Moon", eo(seg(t, 4.4, 4.9)), "middle") +
+        lab(30, 566, "A solar eclipse needs a new Moon", eo(seg(t, 4.9, 5.4))); } },
+  ];
+
+  // ---------- Animation runner: plays once, then stops ----------
+  let raf = null;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function play(id, A) {
+    if (raf) cancelAnimationFrame(raf);
+    const svg = document.getElementById(id); if (!svg) return;
+    if (A.vb) svg.setAttribute("viewBox", A.vb);
+    if (reduce) { svg.innerHTML = A.draw(A.dur); return; }
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min((now - t0) / 1000, A.dur);
+      svg.innerHTML = A.draw(t);
+      raf = t < A.dur ? requestAnimationFrame(step) : null;
+    };
+    svg.innerHTML = A.draw(0);
+    raf = requestAnimationFrame(step);
+  }
+
+  // ---------- Rendering ----------
+  const app = document.getElementById("app"), dotsEl = document.getElementById("dots");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const avatar = `<span class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="${C.text}"/><path d="M12 4 A8 8 0 0 0 12 20 A5 8 0 0 1 12 4Z" fill="${C.sky}" opacity=".55"/></svg></span>`;
+  const penIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="${C.gold}"/><path d="M4 20l1-4 3 3z" fill="${C.text}"/></svg>`;
+  const postCard = (k, live) => {
+    const P = POSTS[k];
+    return `<div class="feedwrap"><div class="feed"><b>Post ${k + 1}</b><span>${k + 1} of 6</span></div>
+      <article class="post"><div class="who">${avatar}<span>${esc(P.handle)}</span></div><p class="text">${esc(P.text)}</p>
+      <div class="pic"><svg ${live ? 'id="clip" ' : ""}viewBox="0 0 993 562" role="img" aria-label="Animation attached to post ${k + 1}">${CLIPS[k].draw(CLIPS[k].dur)}</svg></div></article></div>`;
+  };
+  function dots() {
+    if (["results", "explain", "share"].includes(S.view)) { dotsEl.innerHTML = ""; return; }
+    dotsEl.innerHTML = POSTS.map((_, k) => `<span class="dot${S.picks[k] ? " done" : ""}${S.view === "post" && S.i === k ? " here" : ""}" title="Post ${k + 1}"></span>`).join("") +
+      `<span class="count">${S.picks.filter(Boolean).length} of 6 done</span>`;
+  }
+  function go(view, i) { S.view = view; if (i !== undefined) S.i = i; render(); window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
+
+  function render() {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    dots();
+    if (S.view === "start") {
+      app.innerHTML = `<section class="start">
+        <p class="eyebrow">Fact-check the feed</p>
+        <h1>Phase or Fake?</h1>
+        <div class="box"><b>Learning Intention</b><p>Today we will be learning to spot mistakes about the Moon so we can use what causes phases, eclipses, and tides as evidence to correct them.</p></div>
+        <div class="box"><b>Success Criteria</b><ul><li>I can decide whether a claim about the Moon is real or fake.</li><li>I can correct a fake claim using evidence about the positions of the Sun, Earth, and Moon.</li></ul></div>
+        <div class="box"><b>Directions</b><p>You are a fact-checker. For each post, circle <strong>PHASE</strong> (real) or <strong>FAKE</strong>. If it is fake, write a Community Note that fixes it using evidence from LG3. If it is real, write one piece of evidence that proves it. (All accounts are made up.)</p></div>
+        <div class="how"><div><strong>1. Watch the post</strong>Each post plays a short animation. Press Replay to see it again.</div><div><strong>2. Write on your paper</strong>Circle PHASE or FAKE and write your note, then pick the same answer here.</div><div><strong>3. Check at the end</strong>Answers unlock after all 6 posts.</div></div>
+        <div><button class="btn" id="startBtn">Start with Post 1</button></div>
+      </section>`;
+      document.getElementById("startBtn").onclick = () => go("post", 0);
+      return;
+    }
+    if (S.view === "post") {
+      const k = S.i, pk = S.picks[k], last = k === 5;
+      app.innerHTML = `<section class="ask">
+        ${k === 0 ? `<p class="together">Do Post 1 together as a class.</p>` : ""}
+        ${postCard(k, true)}
+        <div class="replay"><button class="btn ghost small" id="replayClip">Replay post</button></div>
+        <p class="onpaper"><strong>On your paper:</strong> circle PHASE or FAKE for Post ${k + 1}, then write your Community Note or Evidence.</p>
+        <p class="q" id="qlabel">Phase or fake?</p>
+        <div class="picks" role="radiogroup" aria-labelledby="qlabel">
+          <button class="pick phase" role="radio" aria-checked="${pk === "PHASE"}" data-v="PHASE"><span class="big">PHASE</span><span class="small">Real</span></button>
+          <button class="pick fake" role="radio" aria-checked="${pk === "FAKE"}" data-v="FAKE"><span class="big">FAKE</span><span class="small">Not true</span></button>
+        </div>
+        <div class="nav">
+          <button class="btn ghost" id="back">${k === 0 ? "Back to start" : "Back"}</button>
+          <span class="hint" id="hint">${pk ? "" : "Pick Phase or Fake to go on."}</span>
+          <button class="btn" id="next" ${pk ? "" : "disabled"}>${last ? "Finish" : "Next post"}</button>
+        </div></section>`;
+      app.querySelectorAll(".pick").forEach(b => b.onclick = () => {
+        S.picks[k] = b.dataset.v;
+        app.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-checked", x === b));
+        document.getElementById("next").disabled = false; document.getElementById("hint").textContent = ""; dots();
+      });
+      document.getElementById("replayClip").onclick = () => play("clip", CLIPS[k]);
+      document.getElementById("back").onclick = () => k === 0 ? go("start") : go("post", k - 1);
+      document.getElementById("next").onclick = () => last ? go("review") : go("post", k + 1);
+      play("clip", CLIPS[k]);
+      return;
+    }
+    if (S.view === "review") {
+      const all = S.picks.every(Boolean);
+      app.innerHTML = `<section class="review">
+        <p class="eyebrow">Before you check</p><h2>Look over your answers</h2>
+        <p class="hint" style="font-size:16px">Make sure these match what you circled on your paper. You can still change any answer here. Once you press Check answers, your answers lock.</p>
+        <div class="rows">${POSTS.map((P, k) => `<div class="row"><span class="n">${k + 1}</span><span class="h">${esc(P.handle)}</span>
+          <span class="chip ${S.picks[k] || "none"}">${S.picks[k] || "No pick"}</span><button class="link act" data-k="${k}">Change</button></div>`).join("")}</div>
+        <p class="pen">${penIcon}<span>Get out a different color pen or pencil before you check.</span></p>
+        <div class="nav"><button class="btn ghost" id="back">Back</button><button class="btn" id="check" ${all ? "" : "disabled"}>Check answers</button></div>
+      </section>`;
+      app.querySelectorAll(".act").forEach(b => b.onclick = () => go("post", +b.dataset.k));
+      document.getElementById("back").onclick = () => go("post", 5);
+      document.getElementById("check").onclick = () => { if (!S.picks.every(Boolean)) return; go("results"); };
+      return;
+    }
+    if (S.view === "results") {
+      const right = S.picks.filter((p, k) => p === POSTS[k].ans).length;
+      app.innerHTML = `<section class="review">
+        <div class="score"><p class="eyebrow">Your score</p><p class="big">${right} of 6</p><p class="hint" style="font-size:16px">There are 4 fakes and 2 real posts.</p></div>
+        <div class="rows">${POSTS.map((P, k) => { const ok = S.picks[k] === P.ans; return `<div class="row"><span class="n">${k + 1}</span><span class="h">${esc(P.handle)}</span>
+          <span class="chip ${P.ans}">${P.ans}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ You got it" : "✗ You said " + S.picks[k]}</span></div>`; }).join("")}</div>
+        <p class="pen">${penIcon}<span>Write your score at the top of your paper. Then go post by post and fix your notes in your new color.</span></p>
+        <div class="nav"><button class="btn ghost" id="again">Start over</button><button class="btn" id="why">See why, post by post</button></div>
+      </section>`;
+      document.getElementById("why").onclick = () => go("explain", 0);
+      document.getElementById("again").onclick = () => { S.picks.fill(null); go("start"); };
+      return;
+    }
+    if (S.view === "explain") {
+      const k = S.i, P = POSTS[k], ok = S.picks[k] === P.ans, last = k === 5;
+      app.innerHTML = `<section class="explain">
+        <div class="left">${postCard(k, false)}
+          <div class="verdict"><div class="line">Answer: <span class="chip ${P.ans}">${P.ans}</span></div>
+            <div class="line">You said: <span class="chip ${S.picks[k]}">${S.picks[k]}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ Correct" : "✗ Not quite"}</span></div></div></div>
+        <div class="stage">
+          <div class="art"><svg id="anim" viewBox="${ANIMS[k].vb}" role="img" aria-label="Animated diagram explaining post ${k + 1}"></svg></div>
+          <div class="tools"><button class="btn ghost small" id="replay">Replay animation</button></div>
+          <div class="note"><b>Check your paper: Post ${k + 1}</b><p>Circle: <strong>${P.ans}</strong></p><p><strong>${P.ans === "FAKE" ? "Community Note" : "Evidence"}:</strong> ${esc(P.key)}</p></div>
+          <div class="nav"><button class="btn ghost" id="back">${k === 0 ? "Score" : "Back"}</button><span class="count">Post ${k + 1} of 6</span>
+            <button class="btn" id="next">${last ? "Finish" : "Next post"}</button></div>
+        </div></section>`;
+      document.getElementById("replay").onclick = () => play("anim", ANIMS[k]);
+      document.getElementById("back").onclick = () => k === 0 ? go("results") : go("explain", k - 1);
+      document.getElementById("next").onclick = () => last ? go("share") : go("explain", k + 1);
+      play("anim", ANIMS[k]);
+      return;
+    }
+    if (S.view === "share") {
+      app.innerHTML = `<section class="share">
+        <p class="eyebrow">Quick share</p><h2>Be ready to share with the class</h2>
+        <div class="qs"><p>Which fake would fool the most people?</p><p>What is the Community Note that fixes it?</p></div>
+        <div class="nav" style="width:100%"><button class="btn ghost" id="back">Back</button><button class="btn" id="score">Back to score</button></div>
+      </section>`;
+      document.getElementById("back").onclick = () => go("explain", 5);
+      document.getElementById("score").onclick = () => go("results");
+    }
+  }
+  render();
+})();
+</script>
+
+</body>
+</html>
