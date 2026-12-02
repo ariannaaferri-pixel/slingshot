@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moon Phase Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap">
+<style>
+body { margin: 0; }
+/* Layout: orbit diagram (same as LG3 p.2) on the left, "view from New York" + reading steps on the right, phase strip below */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --ink: #16202c;
+  --muted: #5a6676;
+  --line: #d5dce6;
+  --lit: #ffffff;
+  --shade: #9ba3ae;
+  --moon-edge: #16202c;
+  --sun: #d98a00;
+  --see: #1f5fe0;
+  --see-soft: #e3ecff;
+  --orbit: #6b7685;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
+    --lit: #f3f2ec; --shade: #4d5664; --moon-edge: #c9d1dc; --sun: #f2b23a;
+    --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
+  --lit: #f3f2ec; --shade: #4d5664; --moon-edge: #c9d1dc; --sun: #f2b23a;
+  --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.halo { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.45;
+}
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-block: 20px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 16px;
+}
+header { display: grid; gap: 2px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px); margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.card h2 { font-family: var(--font-display); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 8px; color: var(--muted); }
+
+#orbit { width: 100%; height: auto; display: block; }
+#orbit text { fill: var(--ink); font-family: var(--font-body); }
+.lbl { font-weight: 700; font-size: 22px; }
+.lbl.active { fill: var(--see) !important; }
+.small { font-size: 14px; fill: var(--muted) !important; }
+
+.side { display: grid; gap: 16px; min-width: 0; }
+.view { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; }
+@media (max-width: 420px) { .view { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } }
+#bigMoon { width: 170px; height: 170px; display: block; }
+.phase-name { font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.15; margin: 0; }
+.facts { color: var(--muted); font-size: 15px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.where { font-size: 14px; color: var(--muted); }
+.hiddenbox { display: grid; place-items: center; width: 170px; height: 170px; border: 2px dashed var(--line); border-radius: 50%; font-family: var(--font-display); font-size: 48px; color: var(--muted); }
+
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+ol.steps li::before {
+  content: counter(s); width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 15px;
+  background: var(--see-soft); color: var(--see);
+}
+.step-title { font-weight: 700; }
+.step-text { color: var(--ink); }
+.answer { display: block; margin-top: 2px; font-weight: 700; color: var(--see); }
+.key-sun { color: var(--sun); font-weight: 700; }
+.key-see { color: var(--see); font-weight: 700; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+button, select { font: inherit; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 700;
+}
+.btn.primary { background: var(--see); border-color: var(--see); color: #fff; min-width: 96px; }
+.btn:focus-visible, .chip:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--see); outline-offset: 2px; }
+label.tog { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-size: 15px; }
+select { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 6px 8px; }
+
+.strip-wrap { overflow-x: auto; }
+.strip { display: grid; grid-template-columns: repeat(8, minmax(78px, 1fr)); gap: 8px; min-width: 660px; }
+.chip {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 10px; padding: 8px 4px 10px; cursor: pointer;
+  display: grid; justify-items: center; gap: 4px;
+}
+.chip.active { border-color: var(--see); box-shadow: 0 0 0 2px var(--see) inset; }
+.chip svg { width: 40px; height: 40px; }
+.chip .l { font-weight: 700; font-size: 18px; }
+.chip .n { font-size: 12.5px; color: var(--muted); line-height: 1.2; min-height: 2.4em; text-align: center; }
+.foot { font-size: 13px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Earth and Space Science · Unit 3 · LG3 Check for Understanding</div>
+    <h1>How to tell the Moon's phase from the diagram</h1>
+    <p class="sub">The same diagram from your Learning Guide, set in motion. Watch the Moon orbit Earth, then use the steps to figure out what we see from New York at each position.</p>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Orbit diagram">
+      <svg id="orbit" viewBox="0 0 620 540" role="img" aria-label="Moon orbiting Earth, viewed from above the North Pole, with sunlight from the right">
+        <!-- sunlight arrows -->
+        <g id="sunArrows"></g>
+        <text x="600" y="34" text-anchor="end" class="small">(Not drawn to scale)</text>
+        <text x="600" y="56" text-anchor="end" style="font-weight:700;fill:var(--sun)">Sunlight</text>
+        <!-- orbit -->
+        <circle cx="270" cy="275" r="180" fill="none" stroke="var(--orbit)" stroke-width="2" stroke-dasharray="7 7"/>
+        <text x="200" y="78" class="small" text-anchor="middle">Moon's orbit</text>
+        <path id="dirArrow" fill="var(--orbit)"/>
+        <!-- line of sight -->
+        <line id="sight" stroke="var(--see)" stroke-width="2.5" stroke-dasharray="4 5"/>
+        <!-- ghost moons and labels -->
+        <g id="ghosts"></g>
+        <!-- Earth -->
+        <g transform="translate(270 275)">
+          <circle r="38" fill="var(--lit)"/>
+          <path d="M0,-38 A38 38 0 0 0 0,38 Z" fill="var(--shade)"/>
+          <line x1="0" y1="-38" x2="0" y2="38" stroke="var(--moon-edge)" stroke-width="1.5"/>
+          <circle r="38" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+          <circle r="3.5" fill="var(--moon-edge)"/>
+        </g>
+        <!-- moving Moon -->
+        <g id="moon">
+          <circle r="22" fill="var(--lit)"/>
+          <path d="M0,-22 A22 22 0 0 0 0,22 Z" fill="var(--shade)"/>
+          <circle r="22" fill="none" stroke="var(--moon-edge)" stroke-width="2"/>
+          <g id="nearHalf">
+            <path id="nearArc" fill="none" stroke="var(--see)" stroke-width="5" stroke-linecap="round"/>
+            <line id="divider" stroke="var(--see)" stroke-width="2" stroke-dasharray="3 3"/>
+          </g>
+        </g>
+        <text x="270" y="338" text-anchor="middle" class="small halo">Earth</text>
+      </svg>
+      <div class="foot">View from above the North Pole. The shaded half of each object is in darkness. <span class="key-see">Blue outline</span> = the half of the Moon that faces Earth.</div>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-label="What we see from Earth">
+        <h2>Seen from New York</h2>
+        <div class="view">
+          <div>
+            <svg id="bigMoon" viewBox="-100 -100 200 200" aria-hidden="true">
+              <circle r="88" fill="var(--shade)"/>
+              <path id="bigLit" fill="var(--lit)"/>
+              <circle r="88" fill="none" stroke="var(--moon-edge)" stroke-width="3"/>
+            </svg>
+            <div id="bigHidden" class="hiddenbox" hidden>?</div>
+          </div>
+          <div style="min-width:0">
+            <div class="where" id="whereTxt">Position A</div>
+            <p class="phase-name" id="phaseName" aria-live="polite">New Moon</p>
+            <div class="facts" id="facts">0% of the Earth-facing half lit · Day 0 of 29.5</div>
+            <button class="btn" id="revealBtn" type="button" hidden style="margin-top:8px">Reveal answer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="How to read the diagram">
+        <h2>How we can tell</h2>
+        <ol class="steps">
+          <li><div><div class="step-title">Find the Sun.</div>
+            <div class="step-text">Sunlight comes from the <span class="key-sun">right</span>. The half of the Moon facing the Sun is always lit, at every position. That is why every Moon in the diagram has its right half white.</div></div></li>
+          <li><div><div class="step-title">Find the half that faces Earth.</div>
+            <div class="step-text">Draw a line from Earth to the Moon. We can only see the half of the Moon <span class="key-see">closest to Earth</span>. The far half is hidden from us.</div></div></li>
+          <li><div><div class="step-title">How much of that half is lit?</div>
+            <div class="step-text" id="s3">Look only inside the blue outline.</div>
+            <span class="answer" id="a3"></span></div></li>
+          <li><div><div class="step-title">Growing or shrinking?</div>
+            <div class="step-text" id="s4">The Moon moves counterclockwise: A → B → C → D → E and back to A.</div>
+            <span class="answer" id="a4"></span></div></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" aria-label="Controls">
+    <div class="controls">
+      <button class="btn primary" id="playBtn" type="button">Pause</button>
+      <button class="btn" id="prevBtn" type="button" aria-label="Previous position">← Back</button>
+      <button class="btn" id="nextBtn" type="button" aria-label="Next position">Next →</button>
+      <label class="tog">Speed
+        <select id="speed">
+          <option value="0.5">Slow</option>
+          <option value="1" selected>Normal</option>
+          <option value="2">Fast</option>
+        </select>
+      </label>
+      <label class="tog"><input type="checkbox" id="stopLetters" checked> Pause at each letter</label>
+      <label class="tog"><input type="checkbox" id="showNear" checked> Show Earth-facing half</label>
+      <label class="tog"><input type="checkbox" id="quiz"> Quiz mode (hide answers)</label>
+    </div>
+  </section>
+
+  <div class="strip-wrap">
+    <div class="strip" id="strip" role="group" aria-label="Jump to a position"></div>
+  </div>
+  <div class="foot">Tip: Space plays or pauses. The arrow keys step from letter to letter.</div>
+</div>
+
+<script>
+(function () {
+  const CX = 270, CY = 275, R = 180, MR = 22;
+  const LETTERS = ["A","B","C","D","E","F","G","H"];
+  const NAMES = ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Third Quarter","Waning Crescent"];
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+
+  // theta = angle of the Moon around Earth, counterclockwise from the Sun direction (A = 0)
+  function pos(deg, rad) {
+    const t = deg * Math.PI / 180;
+    return [CX + rad * Math.cos(t), CY - rad * Math.sin(t)];
+  }
+
+  // Lit part of the Moon as seen from the Northern Hemisphere
+  function litPath(r, deg) {
+    const t = ((deg % 360) + 360) % 360;
+    const k = Math.cos(t * Math.PI / 180);
+    const frac = (1 - k) / 2;
+    if (frac < 0.002) return "";
+    if (frac > 0.998) return `M0,${-r} A${r},${r} 0 1 1 0,${r} A${r},${r} 0 1 1 0,${-r} Z`;
+    const rx = (r * Math.abs(k)).toFixed(2);
+    if (t < 180) { // waxing: lit on the right
+      const sweep = k > 0 ? 0 : 1;
+      return `M0,${-r} A${r},${r} 0 0 1 0,${r} A${rx},${r} 0 0 ${sweep} 0,${-r} Z`;
+    } else {       // waning: lit on the left
+      const sweep = k > 0 ? 1 : 0;
+      return `M0,${-r} A${r},${r} 0 0 0 0,${r} A${rx},${r} 0 0 ${sweep} 0,${-r} Z`;
+    }
+  }
+
+  function phaseInfo(deg) {
+    const t = ((deg % 360) + 360) % 360;
+    const near = (a) => Math.abs(((t - a + 540) % 360) - 180) < 5;
+    let name;
+    if (near(0)) name = "New Moon";
+    else if (near(90)) name = "First Quarter";
+    else if (near(180)) name = "Full Moon";
+    else if (near(270)) name = "Third Quarter";
+    else if (t < 90) name = "Waxing Crescent";
+    else if (t < 180) name = "Waxing Gibbous";
+    else if (t < 270) name = "Waning Gibbous";
+    else name = "Waning Crescent";
+    const frac = (1 - Math.cos(t * Math.PI / 180)) / 2;
+    return { t, name, frac, day: t / 360 * 29.5 };
+  }
+
+  // ---- build static pieces ----
+  const arrows = $("sunArrows");
+  for (let i = 0; i < 6; i++) {
+    const y = 95 + i * 64;
+    const g = document.createElementNS(SVGNS, "g");
+    g.innerHTML = `<line x1="608" y1="${y}" x2="562" y2="${y}" stroke="var(--sun)" stroke-width="3"/>
+      <path d="M556,${y} L568,${y-7} L568,${y+7} Z" fill="var(--sun)"/>`;
+    arrows.appendChild(g);
+  }
+
+  // direction arrow on the orbit near D (pointing counterclockwise)
+  (function () {
+    const [x, y] = pos(118, R);
+    const t = 118 * Math.PI / 180;
+    const dx = -Math.sin(t), dy = -Math.cos(t); // tangent, counterclockwise, screen coords
+    const px = -dy, py = dx;
+    const tip = [x + dx * 10, y + dy * 10];
+    const b1 = [x - dx * 6 + px * 8, y - dy * 6 + py * 8];
+    const b2 = [x - dx * 6 - px * 8, y - dy * 6 - py * 8];
+    $("dirArrow").setAttribute("d", `M${tip} L${b1} L${b2} Z`);
+  })();
+
+  const ghosts = $("ghosts");
+  const labelEls = [];
+  LETTERS.forEach((L, i) => {
+    const deg = i * 45;
+    const [x, y] = pos(deg, R);
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("transform", `translate(${x} ${y})`);
+    g.setAttribute("opacity", "0.33");
+    g.innerHTML = `<circle r="18" fill="var(--lit)"/><path d="M0,-18 A18 18 0 0 0 0,18 Z" fill="var(--shade)"/>
+      <circle r="18" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/>`;
+    ghosts.appendChild(g);
+    const [lx, ly] = pos(deg, R + 44);
+    const tx = document.createElementNS(SVGNS, "text");
+    tx.setAttribute("x", lx); tx.setAttribute("y", ly + 8);
+    tx.setAttribute("text-anchor", "middle");
+    tx.setAttribute("class", "lbl");
+    tx.textContent = L;
+    ghosts.appendChild(tx);
+    labelEls.push(tx);
+  });
+
+  const strip = $("strip");
+  const chips = [];
+  LETTERS.forEach((L, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip";
+    b.setAttribute("aria-label", `Go to position ${L}`);
+    b.innerHTML = `<svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="17" fill="var(--shade)"/>
+      <path d="${litPath(17, i * 45)}" fill="var(--lit)"/><circle r="17" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/></svg>
+      <span class="l">${L}</span><span class="n">${NAMES[i]}</span>`;
+    b.addEventListener("click", () => { jumpTo(i); });
+    strip.appendChild(b);
+    chips.push(b);
+  });
+
+  // ---- state ----
+  let theta = 0, playing = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let speed = 1, holdUntil = 0, revealed = false, last = performance.now();
+  const BASE = 15; // degrees per second at Normal speed (one orbit ≈ 24 s)
+
+  function render() {
+    const info = phaseInfo(theta);
+    const [mx, my] = pos(theta, R);
+    $("moon").setAttribute("transform", `translate(${mx.toFixed(2)} ${my.toFixed(2)})`);
+
+    // half of the Moon facing Earth
+    const toEarth = (theta + 180) * Math.PI / 180;
+    const a1 = toEarth - Math.PI / 2, a2 = toEarth + Math.PI / 2, rr = MR + 5;
+    const p1 = [rr * Math.cos(a1), -rr * Math.sin(a1)], p2 = [rr * Math.cos(a2), -rr * Math.sin(a2)];
+    $("nearArc").setAttribute("d", `M${p1[0].toFixed(2)},${p1[1].toFixed(2)} A${rr},${rr} 0 0 0 ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`);
+    const d1 = [MR * Math.cos(a1), -MR * Math.sin(a1)], d2 = [MR * Math.cos(a2), -MR * Math.sin(a2)];
+    $("divider").setAttribute("x1", d1[0]); $("divider").setAttribute("y1", d1[1]);
+    $("divider").setAttribute("x2", d2[0]); $("divider").setAttribute("y2", d2[1]);
+    const [ex, ey] = pos(theta, 40), [sx, sy] = pos(theta, R - MR - 6);
+    $("sight").setAttribute("x1", ex); $("sight").setAttribute("y1", ey);
+    $("sight").setAttribute("x2", sx); $("sight").setAttribute("y2", sy);
+
+    // which letter (if exactly on one)
+    const t = info.t;
+    const idx = Math.round(t / 45) % 8;
+    const onLetter = Math.abs(t - Math.round(t / 45) * 45) < 0.6;
+    labelEls.forEach((el, i) => el.classList.toggle("active", onLetter && i === idx));
+    chips.forEach((el, i) => el.classList.toggle("active", onLetter && i === idx));
+
+    $("whereTxt").textContent = onLetter ? `Position ${LETTERS[idx]}` : `Between ${LETTERS[Math.floor(t / 45) % 8]} and ${LETTERS[(Math.floor(t / 45) + 1) % 8]}`;
+    $("bigLit").setAttribute("d", litPath(88, t));
+    const pct = Math.round(info.frac * 100);
+    $("facts").textContent = `${pct}% of the Earth-facing half lit · Day ${info.day.toFixed(1)} of 29.5`;
+    $("phaseName").textContent = info.name;
+
+    // step 3
+    let s3, a3;
+    if (info.frac < 0.03) { s3 = "None of the Earth-facing half is lit. The lit half faces away from us."; a3 = "→ New Moon"; }
+    else if (info.frac < 0.47) { s3 = "Less than half of the Earth-facing half is lit."; a3 = "→ Crescent"; }
+    else if (info.frac <= 0.53) { s3 = "Exactly half of the Earth-facing half is lit."; a3 = "→ Quarter"; }
+    else if (info.frac < 0.97) { s3 = "More than half of the Earth-facing half is lit."; a3 = "→ Gibbous"; }
+    else { s3 = "All of the Earth-facing half is lit. We see the whole lit side."; a3 = "→ Full Moon"; }
+    $("s3").textContent = s3; $("a3").textContent = a3;
+
+    // step 4
+    let s4, a4;
+    if (info.name === "New Moon") { s4 = "At A the Moon is between Earth and the Sun. The cycle starts over here."; a4 = "→ Start of the cycle"; }
+    else if (info.name === "Full Moon") { s4 = "At E, Earth is between the Sun and the Moon. The Moon is as lit as it gets."; a4 = "→ Halfway through the cycle"; }
+    else if (t < 180) { s4 = "The Moon is on its way from A (new) to E (full), so we see more lit Moon each night. From New York, the lit part is on the right."; a4 = "→ Waxing (growing)"; }
+    else { s4 = "The Moon is on its way from E (full) back to A (new), so we see less lit Moon each night. From New York, the lit part is on the left."; a4 = "→ Waning (shrinking)"; }
+    $("s4").textContent = s4; $("a4").textContent = a4;
+
+    // quiz mode
+    const hide = $("quiz").checked && !revealed;
+    $("bigMoon").hidden = hide; $("bigHidden").hidden = !hide;
+    $("phaseName").textContent = hide ? "Which phase?" : info.name;
+    $("facts").hidden = hide;
+    $("a3").hidden = hide; $("a4").hidden = hide;
+    $("revealBtn").hidden = !hide;
+    chips.forEach(c => { c.querySelector("svg").style.visibility = $("quiz").checked ? "hidden" : "visible"; c.querySelector(".n").style.visibility = $("quiz").checked ? "hidden" : "visible"; });
+
+    $("nearHalf").style.display = $("showNear").checked ? "" : "none";
+    $("sight").style.display = $("showNear").checked ? "" : "none";
+    $("playBtn").textContent = playing ? "Pause" : "Play";
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (playing && now >= holdUntil) {
+      const prev = theta;
+      theta += BASE * speed * dt;
+      if ($("stopLetters").checked) {
+        const nextMark = Math.floor(prev / 45 + 1e-6) * 45 + 45;
+        if (theta >= nextMark) { theta = nextMark; holdUntil = now + 2200 / Math.sqrt(speed); }
+      }
+      if (theta >= 360) theta -= 360;
+      if (Math.floor(prev / 45) !== Math.floor(theta / 45) || theta < prev) revealed = false;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function jumpTo(i) {
+    theta = ((i % 8) + 8) % 8 * 45;
+    playing = false; revealed = false;
+    render();
+  }
+  function step(dir) {
+    const cur = theta / 45;
+    const i = dir > 0 ? Math.floor(cur + 1e-6) + 1 : Math.ceil(cur - 1e-6) - 1;
+    jumpTo(i);
+  }
+
+  $("playBtn").addEventListener("click", () => { playing = !playing; holdUntil = 0; last = performance.now(); render(); });
+  $("prevBtn").addEventListener("click", () => step(-1));
+  $("nextBtn").addEventListener("click", () => step(1));
+  $("speed").addEventListener("change", e => { speed = parseFloat(e.target.value); });
+  ["showNear", "quiz", "stopLetters"].forEach(id => $(id).addEventListener("change", () => { revealed = false; render(); }));
+  $("revealBtn").addEventListener("click", () => { revealed = true; render(); });
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); $("playBtn").click(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+
+  holdUntil = performance.now() + 1500;
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
