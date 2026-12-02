@@ -28,6 +28,12 @@
   --orbit: #6b7685;
   --ocean: #9cc7ef;
   --copper: #b4532a;
+  --sand: #ecd9a6;
+  --sand-edge: #c9a85f;
+  --sky-day: #d6ebfb;
+  --sky-night: #1d2a44;
+  --sea: #4f93d1;
+  --on-night: #f2f5fa;
   --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 }
@@ -36,14 +42,14 @@
     --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
     --lit: #f3f2ec; --shade: #4d5664; --shadow: #05080c; --penumbra: #2b3440; --moon-edge: #c9d1dc;
     --sun: #f2b23a; --sun-fill: #6b5216; --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3;
-    --ocean: #2f5f8f; --copper: #d0663a; color-scheme: dark;
+    --ocean: #2f5f8f; --copper: #d0663a; --sand: #8a7647; --sand-edge: #b39b62; --sky-day: #2b4560; --sky-night: #0a1222; --sea: #2e6aa3; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e141d; --panel: #161f2b; --ink: #e8edf4; --muted: #9aa6b6; --line: #2a3646;
   --lit: #f3f2ec; --shade: #4d5664; --shadow: #05080c; --penumbra: #2b3440; --moon-edge: #c9d1dc;
   --sun: #f2b23a; --sun-fill: #6b5216; --see: #6f9cff; --see-soft: #1c2b47; --orbit: #8793a3;
-  --ocean: #2f5f8f; --copper: #d0663a; color-scheme: dark;
+  --ocean: #2f5f8f; --copper: #d0663a; --sand: #8a7647; --sand-edge: #b39b62; --sky-day: #2b4560; --sky-night: #0a1222; --sea: #2e6aa3; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -394,9 +400,21 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
       </section>
 
       <div class="side">
-        <section class="card" aria-label="Tide readout">
+        <section class="card" aria-label="The beach">
           <h2>At the beach</h2>
-          <p class="phase-name" id="tClock" style="font-variant-numeric:tabular-nums">Monday 12:00 AM</p>
+          <svg id="beach" class="diagram" viewBox="0 0 420 250" role="img" aria-label="Side view of the beach. The water moves up and down the sand with the tides.">
+            <rect id="bSky" x="0" y="0" width="420" height="250" fill="var(--sky-day)"/>
+            <path id="bWater" fill="var(--sea)"/>
+            <polygon points="0,78 300,250 0,250" fill="var(--sand)" stroke="var(--sand-edge)" stroke-width="2"/>
+            <g transform="translate(22 90)">
+              <line x1="0" y1="0" x2="0" y2="-40" stroke="var(--ink)" stroke-width="2.5"/>
+              <path d="M-20,-38 Q0,-62 20,-38 Z" fill="var(--copper)" stroke="var(--ink)" stroke-width="1.5"/>
+            </g>
+            <g id="bLevels"></g>
+            <text id="bStatus" x="410" y="34" text-anchor="end" style="font-family:var(--font-display);font-weight:700;font-size:24px">HIGH TIDE</text>
+            <text id="bSub" x="410" y="54" text-anchor="end" style="font-size:14px"></text>
+          </svg>
+          <p class="phase-name" id="tClock" style="font-variant-numeric:tabular-nums;margin-top:10px">Monday 12:00 AM</p>
           <div class="facts" id="tWater"></div>
           <div style="margin-top:12px">
             <div class="where" id="tPhase">New Moon</div>
@@ -425,9 +443,15 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
     </div>
 
     <section class="card" aria-label="Water level graph">
-      <h2>Water level at the beach (last 3 days)</h2>
+      <div class="controls" style="justify-content:space-between;margin-bottom:6px">
+        <h2 style="margin:0">High tide and low tide graph</h2>
+        <div class="seg" role="group" aria-label="Graph length">
+          <button class="btn on" id="gDays" type="button" aria-pressed="true">Last 3 days</button>
+          <button class="btn" id="gMonth" type="button" aria-pressed="false">Whole Moon cycle (29.5 days)</button>
+        </div>
+      </div>
       <div class="graph-wrap">
-        <svg id="tideGraph" viewBox="0 0 1100 210" aria-label="Graph of water level at the beach over the last three days"></svg>
+        <svg id="tideGraph" viewBox="0 0 1100 250" aria-label="Graph of water level at the beach"></svg>
       </div>
       <div class="hilist" id="tHighs"></div>
     </section>
@@ -838,12 +862,16 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
     }
     // High tides happen when the beach lines up with a bulge: beach angle - moon angle = 0 or 180
     const RATE = 15 - 360 / SYN;   // degrees per hour the beach gains on the Moon
-    function highTimes(from, to) {
+    function highTimes(from, to, off) {
+      off = off || 0;   // 0 = high tides, 90 = low tides
       const out = [];
-      const kStart = Math.ceil((RATE * from + 180) / 180 - 1e-9), kEnd = Math.floor((RATE * to + 180) / 180);
-      for (let k = kStart; k <= kEnd; k++) out.push((180 * k - 180) / RATE);
+      const kStart = Math.ceil((RATE * from + 180 - off) / 180 - 1e-9), kEnd = Math.floor((RATE * to + 180 - off) / 180);
+      for (let k = kStart; k <= kEnd; k++) out.push((180 * k - 180 + off) / RATE);
       return out.filter(x => x >= from && x <= to);
     }
+    let graphMonth = false;
+    const SPRING_Y = v => 165 - v * 50;           // beach picture: water level -> y
+    const slopeX = y => (y - 78) / (172 / 300);    // where the water meets the sand
 
     function arrow(gid, x1, y1, dirDeg, len, head) {
       const g = $(gid);
@@ -916,32 +944,89 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
       $("ts4").textContent = s4;
       $("tMeter").style.width = `${Math.round((A - (1 - SUN)) / (2 * SUN) * 92 + 8)}%`;
 
-      // graph of the last 3 days
-      const W = 1100, H = 210, L = 50, Rr = 40, top = 34, bot = 172, span = 72;
-      const yOf = v => (top + bot) / 2 - v / (1 + SUN) * (bot - top) / 2;
-      const xOf = h => L + (h - (t - span)) / span * (W - L - Rr);
-      let g = `<line x1="${L}" y1="${yOf(0)}" x2="${W - Rr}" y2="${yOf(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
-      g += `<text x="${L - 6}" y="${top + 4}" text-anchor="end" class="small">High</text><text x="${L - 6}" y="${bot + 4}" text-anchor="end" class="small">Low</text>`;
-      // midnight lines
-      for (let m = Math.ceil((t - span) / 24) * 24; m <= t; m += 24) {
-        const x = xOf(m);
-        g += `<line x1="${x}" y1="${top - 8}" x2="${x}" y2="${bot + 6}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
-        g += `<text x="${x + 4}" y="${H - 8}" class="small">${fmtTime(m).short}</text>`;
-      }
-      let path = "";
-      for (let i = 0; i <= 288; i++) {
-        const h = t - span + span * i / 288;
-        path += (i ? "L" : "M") + xOf(h).toFixed(1) + "," + yOf(level(h)).toFixed(1);
-      }
-      g += `<path d="${path}" fill="none" stroke="var(--see)" stroke-width="3"/>`;
-      const highs = highTimes(t - span, t);
-      const showTimes = !(quizOn() && !revealed);
-      highs.forEach(h => {
-        const x = xOf(h), y = yOf(level(h));
-        g += `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--see)"/>`;
-        if (showTimes) g += `<text x="${x}" y="${y - 9}" text-anchor="middle" style="font-size:12px">${fmtTime(h).time}</text>`;
+      // ---- beach picture ----
+      const lvl = level(t);
+      const bwy = SPRING_Y(lvl);
+      const xs = slopeX(bwy);
+      const phaseW = performance.now() / 600;
+      let wpath = `M${xs.toFixed(1)},${bwy.toFixed(1)}`;
+      for (let x = Math.ceil(xs / 10) * 10; x <= 420; x += 10) wpath += `L${x},${(bwy + 2.2 * Math.sin(x / 18 + phaseW)).toFixed(1)}`;
+      wpath += "L420,250L300,250Z";
+      $("bWater").setAttribute("d", wpath);
+      const hr = mod(t, 24), day = hr >= 6 && hr < 18;
+      $("bSky").setAttribute("fill", day ? "var(--sky-day)" : "var(--sky-night)");
+      const skyInk = day ? "var(--ink)" : "var(--on-night)";
+      const showAns = !(quizOn() && !revealed);
+      const levelsDef = [[1 + SUN, "Spring high tide"], [1 - SUN, "Neap high tide"], [-(1 - SUN), "Neap low tide"], [-(1 + SUN), "Spring low tide"]];
+      let lv2 = "";
+      levelsDef.forEach(([v, name]) => {
+        const y = SPRING_Y(v), x0 = Math.max(0, slopeX(y) - 6);
+        lv2 += `<line x1="${x0}" y1="${y}" x2="420" y2="${y}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.7"/>`;
+        lv2 += `<text x="414" y="${y - 4}" text-anchor="end" class="halo" style="font-size:12.5px">${showAns ? name : (v > 0 ? "high" : "low")}</text>`;
       });
-      g += `<circle cx="${xOf(t)}" cy="${yOf(level(t))}" r="6" fill="var(--panel)" stroke="var(--see)" stroke-width="3"/>`;
+      $("bLevels").innerHTML = lv2;
+      const nearHigh = Math.cos(2 * rad(ba - ma)) > 0.93, nearLow = Math.cos(2 * rad(ba - ma)) < -0.93;
+      $("bStatus").textContent = nearHigh ? "HIGH TIDE" : nearLow ? "LOW TIDE" : (rising ? "Rising ↑" : "Falling ↓");
+      $("bStatus").style.fill = skyInk;
+      $("bSub").textContent = day ? "Daytime" : "Night";
+      $("bSub").style.fill = skyInk;
+
+      // ---- high tide / low tide graph ----
+      const W = 1100, H = 250, L = 56, Rr = 40;
+      const top = graphMonth ? 58 : 40, bot = graphMonth ? 188 : 180;
+      const gFrom = graphMonth ? Math.floor(t / SYN) * SYN : t - 72;
+      const gTo = graphMonth ? gFrom + SYN : t;
+      const span = gTo - gFrom;
+      const yOf = v => (top + bot) / 2 - v / (1 + SUN) * (bot - top) / 2;
+      const xOf = h => L + (h - gFrom) / span * (W - L - Rr);
+      let g = `<line x1="${L}" y1="${yOf(0)}" x2="${W - Rr}" y2="${yOf(0)}" stroke="var(--line)" stroke-width="1.5"/>`;
+      g += `<text x="${L - 8}" y="${top + 4}" text-anchor="end" class="small">Higher</text><text x="${L - 8}" y="${bot + 4}" text-anchor="end" class="small">Lower</text>`;
+      g += `<text transform="translate(14 ${(top + bot) / 2}) rotate(-90)" text-anchor="middle" class="small">Water level</text>`;
+      const showTimes = showAns;
+      if (!graphMonth) {
+        for (let m = Math.ceil(gFrom / 24) * 24; m <= gTo; m += 24) {
+          const x = xOf(m);
+          g += `<line x1="${x}" y1="${top - 14}" x2="${x}" y2="${bot + 10}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+          g += `<text x="${x + 4}" y="${H - 8}" class="small">${fmtTime(m).day}</text>`;
+        }
+        let path = "";
+        for (let i = 0; i <= 360; i++) {
+          const h = gFrom + span * i / 360;
+          path += (i ? "L" : "M") + xOf(h).toFixed(1) + "," + yOf(level(h)).toFixed(1);
+        }
+        g += `<path d="${path}" fill="none" stroke="var(--see)" stroke-width="3"/>`;
+        highTimes(gFrom, gTo, 0).forEach(h => {
+          const x = xOf(h), y = yOf(level(h));
+          g += `<circle cx="${x}" cy="${y}" r="5" fill="var(--see)"/>`;
+          g += `<text x="${x}" y="${y - 22}" text-anchor="middle" style="font-size:12px;font-weight:700">High</text>`;
+          if (showTimes) g += `<text x="${x}" y="${y - 9}" text-anchor="middle" style="font-size:12px">${fmtTime(h).time}</text>`;
+        });
+        highTimes(gFrom, gTo, 90).forEach(h => {
+          const x = xOf(h), y = yOf(level(h));
+          g += `<circle cx="${x}" cy="${y}" r="5" fill="var(--panel)" stroke="var(--see)" stroke-width="2.5"/>`;
+          g += `<text x="${x}" y="${y + 19}" text-anchor="middle" style="font-size:12px;font-weight:700">Low</text>`;
+          if (showTimes) g += `<text x="${x}" y="${y + 33}" text-anchor="middle" style="font-size:12px">${fmtTime(h).time}</text>`;
+        });
+      } else {
+        let path = "";
+        const N = 2400;
+        for (let i = 0; i <= N; i++) {
+          const h = gFrom + span * i / N;
+          path += (i ? "L" : "M") + xOf(h).toFixed(1) + "," + yOf(level(h)).toFixed(1);
+        }
+        g += `<path d="${path}" fill="none" stroke="var(--see)" stroke-width="1.4"/>`;
+        [0, 90, 180, 270, 360].forEach(eDeg => {
+          const x = xOf(gFrom + eDeg / 360 * SYN);
+          const spring = eDeg % 180 === 0;
+          g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${bot + 6}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+          g += `<g transform="translate(${x} 20)"><circle r="12" fill="var(--shade)"/><path d="${litPath(12, eDeg)}" fill="var(--lit)"/><circle r="12" fill="none" stroke="var(--moon-edge)" stroke-width="1.5"/></g>`;
+          g += `<text x="${x}" y="${H - 22}" text-anchor="middle" class="small">${phaseName(eDeg)}</text>`;
+          if (showAns) g += `<text x="${x}" y="${H - 6}" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--see)">${spring ? "Spring tide" : "Neap tide"}</text>`;
+        });
+        g += `<line x1="${xOf(t)}" y1="${top - 6}" x2="${xOf(t)}" y2="${bot + 6}" stroke="var(--sun)" stroke-width="2.5"/>`;
+        g += `<text x="${xOf(t) + 5}" y="${top - 10}" style="font-size:12px;font-weight:700;fill:var(--sun)">Now</text>`;
+      }
+      if (!graphMonth) g += `<circle cx="${xOf(t)}" cy="${yOf(level(t))}" r="7" fill="var(--sun)" stroke="var(--panel)" stroke-width="2"/>`;
       $("tideGraph").innerHTML = g;
 
       // list of recent high tides
@@ -987,6 +1072,14 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
       t = nt; playing = false; revealed = false; render();
     }));
     $("tReveal").addEventListener("click", () => { revealed = true; render(); });
+    function setGraph(m) {
+      graphMonth = m;
+      $("gDays").classList.toggle("on", !m); $("gDays").setAttribute("aria-pressed", String(!m));
+      $("gMonth").classList.toggle("on", m); $("gMonth").setAttribute("aria-pressed", String(m));
+      render();
+    }
+    $("gDays").addEventListener("click", () => setGraph(false));
+    $("gMonth").addEventListener("click", () => setGraph(true));
     return { render, tick, togglePlay, resetReveal() { revealed = false; } };
   })();
 
