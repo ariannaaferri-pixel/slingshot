@@ -461,9 +461,10 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
         <button class="btn primary" id="tPlay" type="button">Pause</button>
         <label class="tog">Speed
           <select id="tSpeed">
-            <option value="16">Watch one day (1 day = 16 s)</option>
-            <option value="4" selected>Watch a week (1 day = 4 s)</option>
-            <option value="1">Watch a month (1 day = 1 s)</option>
+            <option value="48">Very slow (1 day = 48 s)</option>
+            <option value="24" selected>Slow (1 day = 24 s)</option>
+            <option value="10">Medium (1 day = 10 s)</option>
+            <option value="2">Watch a month (1 day = 2 s)</option>
           </select>
         </label>
       </div>
@@ -831,7 +832,7 @@ select { border: 1px solid var(--line); background: var(--panel); color: var(--i
     const SYN = 29.5 * 24;               // hours per lunar cycle
     const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
     const DSH = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    let t = 72, playing = !reduced, hoursPerSec = 24 / 4, revealed = false;
+    let t = 72, playing = !reduced, hoursPerSec = 24 / 24, revealed = false;
     // start: Moon at new moon at t = 0 hours (Monday 12:00 AM). Start 3 days in so the graph has history.
 
     const ar = $("tSunArrows");
