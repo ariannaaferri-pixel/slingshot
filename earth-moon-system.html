@@ -64,6 +64,10 @@ button{font-family:inherit}
 .target p.hook{font-size:clamp(1rem,1.2vw,1.2rem)}
 .howto{margin:0;color:var(--muted);font-size:1rem}
 kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--ink)}
+.btn.big-next{align-self:flex-start;font-size:clamp(1.05rem,1.3vw,1.3rem);padding:12px 22px;border-radius:999px;box-shadow:0 0 0 0 rgba(243,154,77,.6);animation:nudge 2.4s ease-out infinite}
+.big-next[hidden]{display:none}
+@keyframes nudge{0%{box-shadow:0 0 0 0 rgba(243,154,77,.55)}70%{box-shadow:0 0 0 14px rgba(243,154,77,0)}100%{box-shadow:0 0 0 0 rgba(243,154,77,0)}}
+@media (prefers-reduced-motion: reduce){.big-next{animation:none}}
 .extra{display:flex;flex-direction:column;gap:12px}
 .extra:empty{display:none}
 .ctl-label{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px}
@@ -80,8 +84,6 @@ table.data td{padding:8px 8px;border-bottom:1px solid var(--line)}
 table.data td.num{font-family:var(--mono);font-weight:700}
 table.data tr.on td{background:var(--raise)}
 table.data tr.on td:first-child{color:var(--orange);font-weight:800}
-.teacher{border:1.5px dashed #4a5f88;border-radius:12px;padding:12px 14px}
-.teacher p{margin:4px 0 0;font-size:1.02rem;color:#dbe3ef}
 
 /* bottom bar */
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -126,6 +128,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
       <h1 id="sceneTitle"></h1>
       <div id="sceneIntro"></div>
       <ol class="steps" id="steps"></ol>
+      <button class="btn primary big-next" id="stepNext" type="button"></button>
       <div class="extra" id="extra"></div>
     </aside>
   </main>
@@ -741,6 +744,7 @@ function renderSteps(){const sc=SCENES[cur];stepsEl.innerHTML='';sc.steps.forEac
   const lastScene=cur===SCENES.length-1,lastStep=step>=nSteps(sc)-1;
   nextBtn.disabled=lastScene&&lastStep;prevBtn.disabled=cur===0&&step===0;
   nextBtn.firstChild.textContent=lastStep&&!lastScene?'Next topic':'Next';
+  stepNext.hidden=lastScene&&lastStep;stepNext.textContent=cur===0?'▶ Start the lesson':lastStep?'▶ Next topic':'▶ Show next step';
   const nowLi=stepsEl.querySelector('li.now');if(nowLi&&window.matchMedia&&window.matchMedia('(min-width: 861px)').matches){try{nowLi.scrollIntoView({block:'nearest'});}catch(e){}}}
 function goScene(i,s,keepState){cur=clamp(i,0,SCENES.length-1);const sc=SCENES[cur];
   if(!keepState){sc.st={};if(sc.enter)sc.enter.call(sc,sc.st);}
@@ -756,9 +760,10 @@ function goScene(i,s,keepState){cur=clamp(i,0,SCENES.length-1);const sc=SCENES[c
 function setStep(s){const sc=SCENES[cur];step=s;stepAt=performance.now();if(sc.onStep)sc.onStep(sc.st,step);renderSteps();}
 function next(){const sc=SCENES[cur];if(step<nSteps(sc)-1)setStep(step+1);else if(cur<SCENES.length-1)goScene(cur+1,0);}
 function prev(){if(step>0)setStep(step-1);else if(cur>0){goScene(cur-1,0);const sc=SCENES[cur];const last=nSteps(sc)-1;for(let i=1;i<=last;i++)setStep(i);}}
+const stepNext=document.getElementById('stepNext');stepNext.addEventListener('click',e=>{e.stopPropagation();next();});
 nextBtn.addEventListener('click',next);prevBtn.addEventListener('click',prev);
 stage.addEventListener('click',e=>{const sc=SCENES[cur];if(sc.click){const r=stage.getBoundingClientRect();if(sc.click.call(sc,sc.st,e.clientX-r.left,e.clientY-r.top))return;}next();});
-function setPlaying(p){playing=p;playBtn.textContent=p?'Pause':'Play';}
+function setPlaying(p){playing=p;playBtn.textContent=p?'Pause motion':'▶ Play motion';}
 playBtn.addEventListener('click',()=>setPlaying(!playing));
 const canFS=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);if(!canFS)fsBtn.hidden=true;
 function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
