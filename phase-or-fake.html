@@ -83,6 +83,7 @@ button{font:inherit;cursor:pointer}
 .pic .glab{font:700 36px var(--body);fill:#FFFFFF}
 .replay{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:-4px}
 .pic .hlab{font:700 32px var(--body);fill:#F2C14E;paint-order:stroke;stroke:#0E1630;stroke-width:8px;stroke-linejoin:round}
+.pic .hlab.small{font-size:26px}
 .hintbox{background:rgba(242,193,78,.12);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:17px}
 .hintbox strong{color:var(--gold)}
 .onpaper{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px;color:var(--muted)}
@@ -256,20 +257,39 @@ button{font:inherit;cursor:pointer}
   const hlab = (x, y, txt, op, anchor = "middle") => op <= 0.01 ? "" : `<text class="hlab" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${txt}</text>`;
   const hring = (cx, cy, r, op) => op <= 0.01 ? "" : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" opacity="${op.toFixed(2)}"/>`;
   const hline = (d, op) => op <= 0.01 ? "" : `<path d="${d}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+  const harrow = (x1, y1, x2, y2, op) => { if (op <= 0.01) return ""; const a = Math.atan2(y2 - y1, x2 - x1), h = 22;
+    return `<g opacity="${op.toFixed(2)}"><path d="M${x1} ${y1} L${x2} ${y2}" fill="none" stroke="${C.gold}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M${f(x2)} ${f(y2)} L${f(x2 - h * Math.cos(a - .45))} ${f(y2 - h * Math.sin(a - .45))} L${f(x2 - h * Math.cos(a + .45))} ${f(y2 - h * Math.sin(a + .45))} Z" fill="${C.gold}"/></g>`; };
+  const hsmall = (x, y, txt, op, anchor = "middle") => op <= 0.01 ? "" : `<text class="hlab small" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${txt}</text>`;
+  const hbox = (x, y, w, h, op) => op <= 0.01 ? "" : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#0E1630" stroke="${C.gold}" stroke-width="3" opacity="${(.92 * op).toFixed(2)}"/>`;
   const HINTS = [
-    { text: "Find the Sun. Then find the lit side of the Moon. The lit side of the Moon always faces the Sun. Do they match in this picture?",
+    { text: "Sunlight comes from the Sun, which is setting in the west (on the left). The lit side of the Moon always faces the Sun. Look at the arrows: is this crescent lit on the side facing the Sun, or the side facing away?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.9, 2.4));
+        return hring(164, 470, 90, a) + harrow(230, 425, 322, 340, a) + hlab(40, 352, "Sunlight", a, "start") +
+          harrow(452, 293, 560, 293, b) + hlab(580, 303, "Lit side faces this way", b, "start"); } },
+    { text: "The Sun always lights the half of the Moon that faces it. Phases are how much of that lit half we can see from Earth. When Earth’s shadow falls on the Moon, that is a lunar eclipse. So is Earth’s shadow really what causes phases?",
       over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.8, 2.3));
-        return hring(164, 470, 90, a) + hlab(272, 452, "The Sun is here", a, "start") + hring(386, 293, 78, b) + hlab(386, 196, "Which side is lit?", b); } },
-    { text: "Earth’s shadow falling on the Moon has a special name. Is that the same thing as a phase? Think about which half of the Moon the Sun always lights.",
-      over: t => hlab(496, 80, "Shadow on the Moon: phase or eclipse?", eo(seg(t, .8, 1.3))) },
-    { text: "At full Moon, where is Earth compared to the Sun and the Moon? Picture all three in a line.",
-      over: t => { const a = eo(seg(t, 2.5, 3.1)); return hline("M222 410 L796 470", a) + hlab(509, 360, "Opposite sides of the sky", a); } },
-    { text: "Think about spring tides. Which Moon phases line up the Sun, Earth, and Moon?",
-      over: t => { const a = eo(seg(t, .6, 1.1)); return hring(830, 110, 78, a) + hlab(790, 240, "What phase is this?", a); } },
-    { text: "The dark part of a crescent is not empty space. What is it really? Could light from a star get through it?",
-      over: t => { const a = eo(seg(t, .8, 1.3)); return hring(497, 250, 176, a) + hlab(497, 458, "Is the dark part empty?", a); } },
-    { text: "Which Moon phase is needed for a solar eclipse? About how long does it take to get there from a full Moon?",
-      over: t => hlab(497, 533, "Which phase makes a solar eclipse?", eo(seg(t, 3, 3.5))) },
+        return hlab(496, 62, "Earth’s shadow on the Moon = a lunar eclipse", a) + hbox(14, 386, 300, 162, b) +
+          (b > .01 ? `<g opacity="${b.toFixed(2)}"><g transform="translate(64 454)">${sun(24)}</g>${harrow(104, 454, 170, 454, 1)}<g transform="translate(232 454)">${moon(36, .5, 180, PC.dark5, PC.lit)}</g></g>` : "") +
+          hsmall(164, 530, "The Sun lights half", b); } },
+    { text: "The Sun is in the west and the full Moon is in the east, on opposite sides of the sky. At full Moon, Earth is between the Sun and the Moon, so they really are opposite each other. Does that match what this post says?",
+      over: t => { const a = eo(seg(t, 2.5, 3.1)), b = eo(seg(t, 3.1, 3.6));
+        return hline("M222 410 L796 470", a) + hlab(509, 360, "Opposite sides of the sky", a) +
+          hbox(346, 22, 300, 104, b) + (b > .01 ? `<g opacity="${b.toFixed(2)}"><g transform="translate(396 74)">${moon(11, .5, 0)}</g><g transform="translate(496 74)">${earth(15, true)}</g><g transform="translate(596 74)">${sun(22)}</g></g>` : "") +
+          hsmall(496, 160, "Full Moon: Earth is in the middle", b); } },
+    { text: "At full Moon, the Sun, Earth, and Moon line up. When they line up, the Sun’s pull and the Moon’s pull on the ocean combine. That makes spring tides: extra high high tides and extra low low tides. Does that match what this post says?",
+      over: t => { const a = eo(seg(t, .6, 1.1)), b = eo(seg(t, 1.4, 1.9));
+        return hring(830, 110, 78, a) + hlab(830, 222, "Full Moon", a) + hbox(330, 18, 330, 104, b) +
+          (b > .01 ? `<g opacity="${b.toFixed(2)}">${hline("M384 70 H612", 1)}<g transform="translate(384 70)">${sun(22)}</g><g transform="translate(498 70)">${earth(15)}</g><g transform="translate(612 70)">${moon(11, .5, 180)}</g></g>` : "") +
+          hsmall(495, 158, "Lined up: pulls combine", b); } },
+    { text: "The dark part of a crescent is still the Moon. It is solid rock that sunlight just isn’t hitting. Can light from a star shine through solid rock?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.8, 2.3));
+        return hring(497, 250, 176, a) + hlab(497, 458, "The dark part is still solid Moon", a) +
+          harrow(200, 120, 410, 212, b) + hlab(190, 100, "Can starlight get through rock?", b, "start"); } },
+    { text: "A solar eclipse only happens at new Moon, when the Moon is between the Sun and Earth. A full Moon is on the far side of Earth, and it takes about two weeks to get from full Moon to new Moon. Could there be a solar eclipse the day after a full Moon?",
+      over: t => { const a = eo(seg(t, .6, 1.1)) * (1 - seg(t, 1.9, 2.2)), b = eo(seg(t, 3, 3.5)), c = eo(seg(t, 3.8, 4.3));
+        return hlab(497, 430, "Full Moon: on the far side of Earth", a) + hlab(953, 70, "About 2 weeks from full to new", c, "end") +
+          hlab(497, 533, "A solar eclipse needs a new Moon", b); } },
   ];
   const clipFor = k => ({ dur: CLIPS[k].dur, draw: t => CLIPS[k].draw(t) + (S.hints[k] ? HINTS[k].over(t) : "") });
 
