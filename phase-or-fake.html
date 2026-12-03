@@ -108,6 +108,10 @@ button{font:inherit;cursor:pointer}
 .chip.none{background:transparent;border-color:var(--line);color:var(--muted)}
 .mark{font-weight:700;font-size:15px;white-space:nowrap}
 .mark.ok{color:var(--right)} .mark.no{color:var(--wrong)}
+.why1{grid-column:1/-1;font-size:16px;color:var(--muted);margin-top:-4px}
+.whybox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 20px;display:grid;gap:8px}
+.whybox b{font-family:var(--display);font-size:20px;color:var(--gold)}
+.whybox ol{margin:0;padding-left:24px;display:grid;gap:6px;font-size:18px;line-height:1.45}
 .pen{display:flex;gap:12px;align-items:center;background:var(--panel-2);border-radius:14px;padding:12px 16px;font-weight:600}
 .pen svg{flex:none;width:28px;height:28px}
 @media (max-width:560px){.row{grid-template-columns:auto minmax(0,1fr) auto}.row .act{grid-column:1/-1;justify-self:start}}
@@ -161,6 +165,22 @@ button{font:inherit;cursor:pointer}
       key: "The dark part of the crescent is still the solid Moon; it just isn’t lit by the Sun. It blocks any star behind it, so a star can’t shine through it." },
     { handle: "@wny_weather_watch", text: "Full Moon tonight, and don’t forget your eclipse glasses for the solar eclipse tomorrow afternoon! 🌞🌑", ans: "FAKE",
       key: "A solar eclipse can only happen at new moon, when the Moon is between the Sun and Earth. A full Moon tonight means the Moon is on the opposite side of Earth, so a solar eclipse tomorrow is impossible. (The next new moon is about two weeks away.)" },
+  ];
+
+  // ---------- Plain-language explanations shown at the end ----------
+  const WHY = [
+    { short: "The crescent is lit on the side facing away from the Sun.",
+      steps: ["The Sun is setting in the west, on the left side of the picture.", "Sunlight lights the side of the Moon that faces the Sun.", "This crescent is lit on the right, the side facing away from the Sun. A real crescent here would be lit on the lower left."] },
+    { short: "Phases come from how much of the Moon’s lit half we see, not from Earth’s shadow.",
+      steps: ["The Sun always lights half of the Moon: the half facing the Sun.", "As the Moon revolves around Earth, we see different amounts of that lit half. That is a phase.", "Earth’s shadow only falls on the Moon during a lunar eclipse, which happens at some full Moons."] },
+    { short: "At full Moon, the Moon rises in the east as the Sun sets in the west.",
+      steps: ["At full Moon, Earth is between the Sun and the Moon.", "That puts the Moon on the opposite side of our sky from the Sun.", "So as the Sun sets in the west, the full Moon rises in the east."] },
+    { short: "A full Moon lines up the Sun, Earth, and Moon, which causes spring tides.",
+      steps: ["At full Moon and new Moon, the Sun, Earth, and Moon are lined up.", "The Sun’s pull and the Moon’s pull on Earth’s oceans add together.", "That makes spring tides: higher high tides and lower low tides."] },
+    { short: "The dark part is still solid Moon, so it blocks any star behind it.",
+      steps: ["The dark part of a crescent is part of the Moon that sunlight isn’t hitting.", "It is solid rock, so it blocks anything behind it.", "A star can’t shine through it. A star behind the Moon would be hidden."] },
+    { short: "A solar eclipse needs a new Moon, about two weeks after a full Moon.",
+      steps: ["A solar eclipse happens when the Moon is between the Sun and Earth. That only happens at new Moon.", "At full Moon, the Moon is on the opposite side of Earth from the Sun.", "It takes about two weeks to go from full Moon to new Moon, so a solar eclipse tomorrow is impossible."] },
   ];
 
   // ---------- State ----------
@@ -410,7 +430,8 @@ button{font:inherit;cursor:pointer}
       app.innerHTML = `<section class="review">
         <div class="score"><p class="eyebrow">Your score</p><p class="big">${right} of 6</p><p class="hint" style="font-size:16px">There are 4 fakes and 2 real posts.</p></div>
         <div class="rows">${POSTS.map((P, k) => { const ok = S.picks[k] === P.ans; return `<div class="row"><span class="n">${k + 1}</span><span class="h">${esc(P.handle)}</span>
-          <span class="chip ${P.ans}">${P.ans}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ You got it" : "✗ You said " + S.picks[k]}</span></div>`; }).join("")}</div>
+          <span class="chip ${P.ans}">${P.ans}</span><span class="mark ${ok ? "ok" : "no"}">${ok ? "✓ You got it" : "✗ You said " + S.picks[k]}</span>
+          <p class="why1">${esc(WHY[k].short)}</p></div>`; }).join("")}</div>
         <p class="pen">${penIcon}<span>Write your score at the top of your paper. Then go post by post and fix your notes in your new color.</span></p>
         <div class="nav"><button class="btn ghost" id="again">Start over</button><button class="btn" id="why">See why, post by post</button></div>
       </section>`;
@@ -427,6 +448,7 @@ button{font:inherit;cursor:pointer}
         <div class="stage">
           <div class="art"><svg id="anim" viewBox="${ANIMS[k].vb}" role="img" aria-label="Animated diagram explaining post ${k + 1}"></svg></div>
           <div class="tools"><button class="btn ghost small" id="replay">Replay animation</button></div>
+          <div class="whybox"><b>Why it’s ${P.ans}</b><ol>${WHY[k].steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
           <div class="note"><b>Check your paper: Post ${k + 1}</b><p>Circle: <strong>${P.ans}</strong></p><p><strong>${P.ans === "FAKE" ? "Community Note" : "Evidence"}:</strong> ${esc(P.key)}</p></div>
           <div class="nav"><button class="btn ghost" id="back">${k === 0 ? "Score" : "Back"}</button><span class="count">Post ${k + 1} of 6</span>
             <button class="btn" id="next">${last ? "Finish" : "Next post"}</button></div>
