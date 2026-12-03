@@ -365,34 +365,44 @@ SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science · Unit 3',ti
 
 /* ---------- 1 Same side ---------- */
 SCENES.push({id:'same-side',tab:'Same side',eyebrow:'Notes 1 · The Moon\'s orbit and phases',title:'Why we always see the same side',
-  steps:['The Moon <b>revolves</b> around Earth once every <b>27.3 days</b>.',
-         'It also <b>rotates</b> once on its axis in the same <b>27.3 days</b>. Watch the orange mark.',
-         'Rotation and revolution take the same time, so the <b>same side always faces Earth</b>.',
-         'The <b>far side</b> is not always dark. It gets sunlight just like the near side. The Artemis II crew saw parts of it.'],
+  steps:['The Moon <b>revolves</b> (travels around Earth) once every <b>27.3 days</b>.',
+         'It also <b>rotates</b> (spins) once in the same <b>27.3 days</b>. Watch the orange side.',
+         'Same time for both, so the orange side <b>always faces Earth</b>. That is the side we see. The other half is the <b>far side</b>.',
+         '<b>New moon:</b> the Sun shines on the <b>far side</b>. The side facing us is dark, so we see nothing.',
+         '<b>Full moon:</b> it flips. The side facing us is lit, and the far side is dark. <b>Far side does not mean dark side.</b>'],
   enter(st){st.th=Math.PI*0.8;st.th0=st.th;st.real=true;},
-  controls(st){const c=chips('The Moon\'s spin',[{label:'Spins once per orbit (real)',value:true},{label:'No spin (not real)',value:false}],v=>{st.real=v;c.set(v);});c.set(st.real);return [c];},
+  onStep(st,s){if(s>=3){st.real=true;st.c&&st.c.set(true);}},
+  controls(st){const c=chips('The Moon\'s spin',[{label:'Spins once per orbit (real)',value:true},{label:'No spin (not real)',value:false}],v=>{st.real=v;c.set(v);});st.c=c;c.set(st.real);return [c];},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H);
-    st.th+=g.dt*TAU/14;
+    const tgt=step===3?0:step===4?Math.PI:null;
+    if(tgt==null)st.th+=g.dt*TAU/14;else st.th=glide(st.th,tgt,g.dt*1.8);
     const cx=W*0.5,cy=H*0.54,R=Math.min(W*0.3,H*0.37),er=R*0.22,mr=R*0.15;
     rays(g,cx,cy,0,Math.min(W-cx-f(1.5),R*1.8),R*0.28,R*0.3);
     dashCircle(ctx,cx,cy,R);
-    arcArrow(ctx,cx,cy,R*1.1,st.th+0.35,st.th+0.95,'rgba(238,242,248,0.55)',2.2);
+    if(tgt==null)arcArrow(ctx,cx,cy,R*1.1,st.th+0.35,st.th+0.95,'rgba(238,242,248,0.55)',2.2);
     topEarth(ctx,cx,cy,er,g.t*1.4,0);
     const m=P2(cx,cy,st.th,R);moonTop(ctx,m[0],m[1],mr,0);
     const markA=st.real?st.th+Math.PI:st.th0+Math.PI;
     if(step>=1){
-      ctx.beginPath();ctx.arc(m[0],m[1],mr*1.0,-markA-0.75,-markA+0.75);ctx.strokeStyle=C.orange;ctx.lineWidth=Math.max(4,mr*0.16);ctx.lineCap='round';ctx.stroke();
-      const d=P2(m[0],m[1],markA,mr*0.62);circle(ctx,d[0],d[1],Math.max(4,mr*0.17),C.orange,'#1b1206',2);
-      arcArrow(ctx,m[0],m[1],mr*1.55,markA+1.2,markA+2.6,C.orange,2.4);
-      const nl=P2(m[0],m[1],markA,mr*2.0);
-      if(step>=2)T(ctx,'Near side',nl[0],nl[1],f(2),{w:800,c:C.orange,bg:'rgba(10,19,39,0.8)'});
-      if(step>=3){const fa=markA+Math.PI,lit=Math.cos(fa)>0.05,fp=P2(m[0],m[1],fa,mr*2.35);
-        T(ctx,lit?'Far side: in sunlight':'Far side',fp[0],fp[1],f(2),{w:800,c:lit?C.sun:C.muted,bg:'rgba(10,19,39,0.8)',fit:W});}
+      ctx.beginPath();ctx.arc(m[0],m[1],mr*1.0,-markA-Math.PI/2,-markA+Math.PI/2);ctx.strokeStyle=C.orange;ctx.lineWidth=Math.max(4,mr*0.16);ctx.lineCap='round';ctx.stroke();
+      if(step<3)arcArrow(ctx,m[0],m[1],mr*1.55,markA+1.2,markA+2.6,C.orange,2.4);
     }
-    const day=mod(st.th-st.th0,TAU)/TAU*SID;
-    const cw=f(25),x0=f(2.5),y0=f(2.5);card(ctx,x0,y0,cw,f(12.5));
-    T(ctx,'DAYS INTO THE ORBIT',x0+f(2),y0+f(2.6),f(1.6),{al:'left',c:C.orange,w:600});
-    T(ctx,day.toFixed(1)+' of 27.3',x0+f(2),y0+f(7.2),f(3.6),{al:'left',mono:true,w:700});
+    if(step===2){const nl=P2(m[0],m[1],markA,mr*2.2),fl=P2(m[0],m[1],markA+Math.PI,mr*2.2);
+      T(ctx,'Side facing us',nl[0],nl[1],f(2),{w:800,c:C.orange,bg:'rgba(10,19,39,0.85)',fit:W});
+      T(ctx,'Far side',fl[0],fl[1],f(2),{w:800,c:C.ink,bg:'rgba(10,19,39,0.85)',fit:W});}
+    const arrived=tgt!=null&&Math.abs(wrapPi(st.th-tgt))<0.01;
+    if(step>=3&&arrived){const nearLit=Math.cos(markA)>0,farLit=!nearLit;
+      const fl=P2(m[0],m[1],markA+Math.PI,mr*1.3),nl=P2(m[0],m[1],markA,mr*1.3);
+      const tag=(lit,txt,x,y,al)=>T(ctx,txt+(lit?': LIT':': DARK'),x,y,f(2.3),{w:800,al:al,c:lit?'#1b1206':C.ink,bg:lit?C.sun:'rgba(38,49,74,0.95)',border:lit?null:'rgba(238,242,248,0.5)',fit:W});
+      if(step===3){tag(farLit,'Far side',fl[0],fl[1]-mr*1.9,'center');tag(nearLit,'Side facing us',nl[0]-f(1),nl[1]+mr*1.9,'right');}
+      else{tag(farLit,'Far side',fl[0]+f(1),fl[1]-mr*1.9,'left');tag(nearLit,'Side facing us',nl[0],nl[1]+mr*1.9,'center');}}
+    const cw=f(25),x0=f(2.5),y0=f(2.5);
+    if(step<3){const day=mod(st.th-st.th0,TAU)/TAU*SID;card(ctx,x0,y0,cw,f(12.5));
+      T(ctx,'DAYS INTO THE ORBIT',x0+f(2),y0+f(2.6),f(1.6),{al:'left',c:C.orange,w:600});
+      T(ctx,day.toFixed(1)+' of 27.3',x0+f(2),y0+f(7.2),f(3.6),{al:'left',mono:true,w:700});}
+    else{card(ctx,x0,y0,cw,f(25));T(ctx,'FROM EARTH WE SEE',x0+cw/2,y0+f(2.8),f(1.6),{c:C.orange,w:600});
+      moonFace(ctx,x0+cw/2,y0+f(12),f(6.5),st.th);
+      T(ctx,arrived?(step===3?'New moon: nothing':'Full moon: all lit'):'...',x0+cw/2,y0+f(21.5),f(2.1),{w:800});}
     if(!st.real){const bw=Math.min(W*0.62,f(66)),bx=(W-bw)/2,by=H-f(13);card(ctx,bx,by,bw,f(9),{stroke:C.orange});
       para(ctx,['With no spin, people on Earth would see every side of the Moon.','We always see the same side, so the Moon must rotate.'],bx+f(2),by+f(3),f(2),{w:600});}
     g.tag='Not drawn to scale · Viewed from above the North Pole';}
