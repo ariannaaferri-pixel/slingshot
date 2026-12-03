@@ -471,59 +471,61 @@ SCENES.push({id:'cycle',tab:'29.5 days',eyebrow:'Notes 1 · The Moon\'s orbit an
 });
 
 /* ---------- 4 Solar vs. lunar eclipse ---------- */
-function eclipseSide(g,st,mode){const {ctx,W,H,step}=g,f=g.fs,cy=H*0.42;
-  const Rs=H*0.3,sx=-Rs*0.45;
-  const ym=H*0.2*(1-ease(st.lp));
-  drawSun(ctx,sx,cy,Rs);
-  if(mode==='solar'){
-    const xm=W*0.42,rm=H*0.035,xe=W*0.76,re=H*0.13;
-    sideEarth(ctx,xe,cy,re,g.t*0.5,Math.PI);
-    const mT=[xm,cy+ym-rm],mB=[xm,cy+ym+rm];
-    const ext=(p,q,X)=>[X,p[1]+(q[1]-p[1])*(X-p[0])/(q[0]-p[0])];
-    const sT=[sx,cy-Rs],sB=[sx,cy+Rs],X2=xe+re*1.1;
-    const p1=ext(sT,mB,X2),p2=ext(sB,mT,X2);
-    ctx.save();ctx.beginPath();ctx.rect(xm,0,W,H);ctx.clip();
-    ctx.beginPath();ctx.moveTo(mT[0],mT[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p1[0],p1[1]);ctx.lineTo(mB[0],mB[1]);ctx.closePath();ctx.fillStyle='rgba(5,9,20,0.2)';ctx.fill();
-    const ax=xe-re*0.98,ay=cy+ym*(ax-sx)/(xm-sx);
-    ctx.beginPath();ctx.moveTo(mT[0],mT[1]);ctx.lineTo(ax,ay);ctx.lineTo(mB[0],mB[1]);ctx.closePath();ctx.fillStyle='rgba(2,4,10,0.78)';ctx.fill();
-    ctx.restore();
-    const hit=Math.abs(ay-cy)<re*0.9;
-    if(hit)circle(ctx,xe-Math.sqrt(Math.max(0,re*re-(ay-cy)*(ay-cy)))+3,ay,Math.max(3,re*0.05),'rgba(0,0,0,0.9)');
-    moonTop(ctx,xm,cy+ym,rm,Math.PI);
-    T(ctx,'Moon',xm,cy+ym-rm-f(2.6),f(2),{w:800});T(ctx,'Earth',xe,cy-re-f(2.6),f(2.2),{w:800});T(ctx,'Sun',f(5),f(4),f(2.2),{w:800,c:C.sun,al:'left'});
-    T(ctx,hit?'Solar eclipse: the Moon\'s shadow falls on Earth':'The Moon is not lined up yet',W*0.5,H*0.08,f(2.3),{w:800,c:hit?C.orange:C.muted,bg:'rgba(10,19,39,0.8)',fit:W});
-    if(step===2||st.inset){/* Earth seen from the Sun, with the shadow sweeping across */
-      const cw=Math.min(W*0.36,f(40)),chh=Math.min(H*0.38,cw*0.8),x0=W-cw-f(2),y0=H-chh-f(2);card(ctx,x0,y0,cw,chh,{stroke:C.orange});
-      T(ctx,'EARTH SEEN FROM THE SUN',x0+cw/2,y0+f(2.6),f(1.5),{c:C.orange,w:600});
-      const r2=Math.min(chh*0.36,cw*0.26),ex2=x0+cw*0.32,ey2=y0+chh*0.56;
-      globe(ctx,ex2,ey2,r2,{axis:norm([0,0.9,0.42]),ref:[1,0,0],spin:-1.6,sun:[0,0,1],axisLen:0});
-      const s=mod(g.t*0.12,1.2),px=ex2-r2*1.1+s*r2*2.2,py=ey2+r2*0.25-r2*0.35*Math.sin((s/1.2)*Math.PI);
-      ctx.save();ctx.beginPath();ctx.arc(ex2,ey2,r2,0,TAU);ctx.clip();
-      ctx.beginPath();for(let i=0;i<=40;i++){const ss=i/40*s,xx=ex2-r2*1.1+ss*r2*2.2,yy=ey2+r2*0.25-r2*0.35*Math.sin((ss/1.2)*Math.PI);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
-      ctx.strokeStyle='rgba(243,154,77,0.75)';ctx.lineWidth=Math.max(3,r2*0.07);ctx.stroke();
-      const gr=ctx.createRadialGradient(px,py,r2*0.04,px,py,r2*0.55);gr.addColorStop(0,'rgba(0,0,0,0.55)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(ex2-r2,ey2-r2,2*r2,2*r2);
-      circle(ctx,px,py,Math.max(2.5,r2*0.04),'#000');ctx.restore();
-      T(ctx,'Small dark center:',x0+cw*0.6,y0+chh*0.38,f(1.6),{al:'left',w:800,c:C.orange});
-      T(ctx,'total, narrow path',x0+cw*0.6,y0+chh*0.38+f(2.3),f(1.6),{al:'left',w:600});
-      T(ctx,'Wide gray area:',x0+cw*0.6,y0+chh*0.66,f(1.6),{al:'left',w:800,c:C.muted});
-      T(ctx,'partial eclipse',x0+cw*0.6,y0+chh*0.66+f(2.3),f(1.6),{al:'left',w:600});}
-  } else {
-    const xe=W*0.45,re=H*0.15,xm=W*0.8,rm=H*0.036,apex=xe+re*7;
-    const tT=[xe,cy-re],tB=[xe,cy+re];
-    const ext=(p,q,X)=>[X,p[1]+(q[1]-p[1])*(X-p[0])/(q[0]-p[0])];
-    const sT=[sx,cy-Rs],sB=[sx,cy+Rs];const q1=ext(sT,tB,W),q2=ext(sB,tT,W);
-    ctx.save();ctx.beginPath();ctx.rect(xe,0,W,H);ctx.clip();
-    ctx.beginPath();ctx.moveTo(tT[0],tT[1]);ctx.lineTo(q2[0],q2[1]);ctx.lineTo(q1[0],q1[1]);ctx.lineTo(tB[0],tB[1]);ctx.closePath();ctx.fillStyle='rgba(5,9,20,0.2)';ctx.fill();
-    ctx.beginPath();ctx.moveTo(tT[0],tT[1]);ctx.lineTo(apex,cy);ctx.lineTo(tB[0],tB[1]);ctx.closePath();ctx.fillStyle='rgba(2,4,10,0.72)';ctx.fill();ctx.restore();
-    sideEarth(ctx,xe,cy,re,g.t*0.5,Math.PI);
-    const uh=re*(1-(xm-xe)/(apex-xe)),yy=cy+ym;
-    const inU=clamp((uh+rm-Math.abs(ym))/(2*rm),0,1);
-    circle(ctx,xm,yy,rm,inU>0.02?mixC([236,232,220],[181,83,47],inU):LIT,'rgba(238,242,248,0.4)',1.2);
-    if(inU<0.98){ctx.save();ctx.beginPath();ctx.arc(xm,yy,rm,0,TAU);ctx.clip();ctx.beginPath();ctx.rect(xm-rm*2,cy-uh,rm*4,uh*2);ctx.fillStyle='rgba(181,83,47,0.85)';ctx.fill();ctx.restore();}
-    T(ctx,'Moon',xm,yy-rm-f(2.6),f(2),{w:800});T(ctx,'Earth',xe,cy-re-f(2.6),f(2.2),{w:800});T(ctx,'Sun',f(5),f(4),f(2.2),{w:800,c:C.sun,al:'left'});
-    T(ctx,inU>0.5?'Lunar eclipse: Earth\'s shadow falls on the Moon':'The Moon is not in Earth\'s shadow yet',W*0.5,H*0.08,f(2.3),{w:800,c:inU>0.5?C.orange:C.muted,bg:'rgba(10,19,39,0.8)',fit:W});
-    if(step>=4){T(ctx,'Night side: everyone here can see it',xe+re*0.3,cy+re+f(3.4),f(1.9),{w:700,c:C.ink,bg:'rgba(10,19,39,0.8)',fit:W});}
-  }
+/* Earth seen from the Sun, with the Moon's shadow sweeping a narrow path */
+function totalityInset(g){const {ctx,W,H}=g,f=g.fs;
+  const cw=Math.min(W*0.36,f(40)),chh=Math.min(H*0.36,cw*0.8),x0=W-cw-f(2),y0=H-chh-f(2);card(ctx,x0,y0,cw,chh,{stroke:C.orange});
+  T(ctx,'EARTH SEEN FROM THE SUN',x0+cw/2,y0+f(2.6),f(1.5),{c:C.orange,w:600});
+  const r2=Math.min(chh*0.36,cw*0.26),ex2=x0+cw*0.32,ey2=y0+chh*0.56;
+  globe(ctx,ex2,ey2,r2,{axis:norm([0,0.9,0.42]),ref:[1,0,0],spin:-1.6,sun:[0,0,1],axisLen:0});
+  const s=mod(g.t*0.12,1.2),px=ex2-r2*1.1+s*r2*2.2,py=ey2+r2*0.25-r2*0.35*Math.sin((s/1.2)*Math.PI);
+  ctx.save();ctx.beginPath();ctx.arc(ex2,ey2,r2,0,TAU);ctx.clip();
+  ctx.beginPath();for(let i=0;i<=40;i++){const ss=i/40*s,xx=ex2-r2*1.1+ss*r2*2.2,yy=ey2+r2*0.25-r2*0.35*Math.sin((ss/1.2)*Math.PI);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}
+  ctx.strokeStyle='rgba(243,154,77,0.75)';ctx.lineWidth=Math.max(3,r2*0.07);ctx.stroke();
+  const gr=ctx.createRadialGradient(px,py,r2*0.04,px,py,r2*0.55);gr.addColorStop(0,'rgba(0,0,0,0.55)');gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(ex2-r2,ey2-r2,2*r2,2*r2);
+  circle(ctx,px,py,Math.max(2.5,r2*0.04),'#000');ctx.restore();
+  T(ctx,'Small dark center:',x0+cw*0.6,y0+chh*0.38,f(1.6),{al:'left',w:800,c:C.orange});
+  T(ctx,'total, narrow path',x0+cw*0.6,y0+chh*0.38+f(2.3),f(1.6),{al:'left',w:600});
+  T(ctx,'Wide gray area:',x0+cw*0.6,y0+chh*0.66,f(1.6),{al:'left',w:800,c:C.muted});
+  T(ctx,'partial eclipse',x0+cw*0.6,y0+chh*0.66+f(2.3),f(1.6),{al:'left',w:600});}
+
+/* Sun on the left, Earth in the middle, the Moon travels its orbit and pauses at the line-up */
+function eclipseOrbit(g,st){const {ctx,W,H,step}=g,f=g.fs,solar=st.mode==='solar';
+  const tgt=solar?Math.PI:0,d=Math.abs(wrapPi(st.th-tgt));
+  if(d<0.012&&st.held<3.2){st.held+=g.dt;st.th=tgt;}
+  else{if(d>0.6)st.held=0;st.th=mod(st.th+g.dt*TAU/16*(0.25+0.75*Math.min(1,d/0.7)),TAU);}
+  const el=17*D2R,cx=W*0.58,cy=H*0.47,R=Math.min(W*0.3,H*0.58),re=R*0.2,rm=R*0.075;
+  const prj=p=>[cx+p[0],cy-(p[2]*Math.cos(el)+p[1]*Math.sin(el))];
+  const Rs=H*0.24,sxx=-Rs*0.3;drawSun(ctx,sxx,cy,Rs);T(ctx,'Sun',f(4),f(4),f(2.2),{w:800,c:C.sun,al:'left'});
+  const m3=[R*Math.cos(st.th),R*Math.sin(st.th),0],m2=prj(m3),back=m3[1]>0;
+  /* Earth's shadow points away from the Sun */
+  const hw=x=>re*(1-0.55*clamp((x-cx)/(W-cx),0,1));
+  ctx.beginPath();ctx.moveTo(cx,cy-re);ctx.lineTo(W,cy-hw(W));ctx.lineTo(W,cy+hw(W));ctx.lineTo(cx,cy+re);ctx.closePath();ctx.fillStyle='rgba(2,4,10,0.55)';ctx.fill();
+  /* orbit path: back half first */
+  const orbit=b=>{ctx.beginPath();let on=false;for(let i=0;i<=120;i++){const a=i/120*TAU,p=[R*Math.cos(a),R*Math.sin(a),0];if((p[1]>0)!==b){on=false;continue;}const q=prj(p);if(!on){ctx.moveTo(q[0],q[1]);on=true;}else ctx.lineTo(q[0],q[1]);}
+    ctx.strokeStyle=b?'rgba(168,182,205,0.35)':'rgba(238,242,248,0.6)';ctx.lineWidth=1.8;ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([]);};
+  orbit(true);
+  const inU=m3[0]>0?clamp((hw(m2[0])+rm-Math.abs(m3[1]))/(2*rm),0,1):0;
+  const drawMoon=()=>{if(inU>0.02){circle(ctx,m2[0],m2[1],rm,mixC([236,232,220],[181,83,47],inU),'rgba(238,242,248,0.4)',1.2);}else moonTop(ctx,m2[0],m2[1],rm,Math.PI);};
+  if(back)drawMoon();
+  sideEarth(ctx,cx,cy,re,g.t*0.5,Math.PI);
+  /* the Moon's shadow when it is between the Sun and Earth */
+  const dn=Math.abs(wrapPi(st.th-Math.PI));let hit=false;
+  if(dn<0.4){const a=1-dn/0.4,my=m2[1],ex=cx-re*0.95;ctx.save();ctx.globalAlpha=a;
+    ctx.beginPath();ctx.moveTo(m2[0],my-rm);ctx.lineTo(ex,my-rm*2.4);ctx.lineTo(ex,my+rm*2.4);ctx.lineTo(m2[0],my+rm);ctx.closePath();ctx.fillStyle='rgba(2,4,10,0.3)';ctx.fill();
+    ctx.beginPath();ctx.moveTo(m2[0],my-rm);ctx.lineTo(ex,my);ctx.lineTo(m2[0],my+rm);ctx.closePath();ctx.fillStyle='rgba(2,4,10,0.85)';ctx.fill();ctx.restore();
+    hit=dn<0.05;if(hit)circle(ctx,ex,my,Math.max(3,re*0.06),'#000');}
+  orbit(false);
+  if(!back)drawMoon();
+  const lab=prj([R*Math.cos(2.2),R*Math.sin(2.2),0]);T(ctx,'Moon\'s orbit',lab[0],lab[1]-f(2.6),f(1.9),{w:700,c:C.muted,fit:W});
+  T(ctx,'Earth',cx,cy-re-f(2.8),f(2.1),{w:800});
+  const mark=prj([R*Math.cos(tgt),0,0]);circle(ctx,mark[0],mark[1],rm*1.6,null,'rgba(243,154,77,0.55)',2);
+  T(ctx,solar?'New moon spot':'Full moon spot',mark[0],mark[1]+rm*1.6+f(2.4),f(1.7),{w:700,c:C.orange,bg:'rgba(10,19,39,0.8)',fit:W});
+  let msg,col=C.muted;
+  if(solar){if(hit){msg='Solar eclipse: the Moon\'s shadow falls on Earth';col=C.orange;}else msg='The Moon moves along its orbit toward new moon';}
+  else{if(inU>0.5){msg='Lunar eclipse: Earth\'s shadow falls on the Moon';col=C.orange;}else msg='The Moon moves along its orbit toward full moon';}
+  T(ctx,msg,W*0.55,H*0.07,f(2.3),{w:800,c:col,bg:'rgba(10,19,39,0.8)',fit:W});
+  if(!solar&&step>=4)T(ctx,'Night side: everyone here can see it',cx+re*0.2,cy+re+f(3.2),f(1.9),{w:700,bg:'rgba(10,19,39,0.8)',fit:W});
+  if(solar&&step===2)totalityInset(g);
 }
 SCENES.push({id:'eclipses',tab:'Solar vs. lunar',eyebrow:'Notes 2 · Eclipses',title:'Two kinds of eclipses',
   steps:['An <b>eclipse</b> happens when the Sun, Earth, and Moon line up so one object blocks sunlight from reaching another.',
@@ -531,15 +533,12 @@ SCENES.push({id:'eclipses',tab:'Solar vs. lunar',eyebrow:'Notes 2 · Eclipses',t
          'The darkest part of the Moon\'s shadow is small, so a <b>total</b> solar eclipse is seen only along a <b>narrow path</b>. Buffalo was in the path on April 8, 2024. New York City saw a partial eclipse.',
          '<b>Lunar eclipse</b>: Earth passes between the Sun and the Moon, and <b>Earth\'s shadow falls on the Moon</b>. It can only happen at <b>full moon</b>.',
          'Anyone on the <b>night side</b> of Earth can see a lunar eclipse. The Moon often turns a <b>coppery red</b>.'],
-  enter(st){st.lp=0;st.mode='solar';},
-  onStep(st,s){const m=s<=2?'solar':'lunar';if(m!==st.mode){st.mode=m;st.lp=0;}st.c&&st.c.set(st.mode);},
-  controls(st){const c=chips('Show',[{label:'Solar eclipse',value:'solar'},{label:'Lunar eclipse',value:'lunar'}],v=>{if(v!==st.mode)st.lp=0;st.mode=v;c.set(v);});st.c=c;c.set(st.mode);
-    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Replay the line-up';b.addEventListener('click',e=>{e.stopPropagation();st.lp=0;});const w=document.createElement('div');w.appendChild(b);return [c,w];},
-  draw(g){const {ctx,W,H,st}=g;stars(ctx,W,H,0.7);st.lp=Math.min(1,st.lp+g.dt/3.5);
-    eclipseSide(g,st,st.mode);
-    g.tag='Not drawn to scale';}
+  enter(st){st.mode='solar';st.th=Math.PI*0.45;st.held=0;},
+  onStep(st,s){const m=s<=2?'solar':'lunar';if(m!==st.mode){st.mode=m;st.held=0;}st.c&&st.c.set(st.mode);},
+  controls(st){const c=chips('Show',[{label:'Solar eclipse',value:'solar'},{label:'Lunar eclipse',value:'lunar'}],v=>{if(v!==st.mode)st.held=0;st.mode=v;c.set(v);});st.c=c;c.set(st.mode);return [c];},
+  draw(g){const {ctx,W,H,st}=g;stars(ctx,W,H,0.7);eclipseOrbit(g,st);
+    g.tag='Not drawn to scale · The orbit is flat here. The next tab shows the tilt.';}
 });
-
 /* ---------- 5 Not every month: the 5° tilt ---------- */
 SCENES.push({id:'tilted-orbit',tab:'Not every month',eyebrow:'Notes 2 · Eclipses',title:'Why not an eclipse every month?',
   steps:['Eclipses happen at new moon and full moon. So why don\'t we see <b>two every month</b>?',
