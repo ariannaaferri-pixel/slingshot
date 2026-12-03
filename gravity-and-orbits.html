@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><span class="eyebrow">Earth &amp; Space Science · Unit 3</span><span class="brand-title">Gravity, Orbits, and Planetary Motion</span></div>
+    <div class="brand"><span class="eyebrow">Earth &amp; Space Science</span><span class="brand-title">Gravity, Orbits, and Planetary Motion</span></div>
     <nav class="tabs" id="tabs" aria-label="Topics"></nav>
   </header>
   <main class="main">
@@ -367,7 +367,7 @@ const BLUEARROW='#7fb3f2';
 const FR_PTS=[[0.0,-0.1],[0.45,0.06],[0.9,0.075],[1.06,0.0],[0.9,-0.075],[0.45,-0.06],[0.0,0.1],[-0.075,0.0]];
 function catmull(pts,t){const n=pts.length,i=Math.floor(t*n)%n,u=t*n-Math.floor(t*n);const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
   const f=(a,b,c,d)=>0.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u*u+(-a+3*b-3*c+d)*u*u*u);return [f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])];}
-SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science · Unit 3',title:'Gravity, Orbits, and Planetary Motion',
+SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science',title:'Gravity, Orbits, and Planetary Motion',
   intro:'<div class="target"><div class="eyebrow">Learning intention</div><p>Today we will be learning how gravity and inertia keep objects in orbit and how Kepler\'s laws describe the shape, speed, and timing of orbits so we can predict how planets, moons, and spacecraft move through the solar system.</p></div>'+
     '<div class="target"><div class="eyebrow">Artemis II: falling around the Moon</div><p class="hook">On April 1, 2026, four astronauts launched toward the Moon aboard Orion. They never landed. Orion swung around the far side of the Moon and came home, reaching 252,756 miles from Earth. For most of the trip, Orion simply coasted. How can gravity keep a spacecraft moving along a curved path without an engine pushing it?</p></div>',
   steps:[],

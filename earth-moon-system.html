@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><span class="eyebrow">Earth &amp; Space Science · Unit 3</span><span class="brand-title">The Earth-Moon System</span></div>
+    <div class="brand"><span class="eyebrow">Earth &amp; Space Science</span><span class="brand-title">The Earth-Moon System</span></div>
     <nav class="tabs" id="tabs" aria-label="Topics"></nav>
   </header>
   <main class="main">
@@ -343,7 +343,7 @@ function para(ctx,lines,x,y,size,o){o=o||{};lines.forEach((s,i)=>T(ctx,s,x,y+i*s
 function dayHour(h){const days=['Mon','Tue','Wed','Thu'];return days[Math.floor(h/24)%4]+' '+fmtTime(h);}
 
 /* ---------- Start ---------- */
-SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science · Unit 3',title:'The Earth-Moon System',
+SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science',title:'The Earth-Moon System',
   intro:'<div class="target"><div class="eyebrow">Learning intention</div><p>Today we will be learning how the positions of the Sun, Earth, and Moon cause the Moon\'s phases, eclipses, and tides so we can use evidence to explain and predict these repeating cycles.</p></div>'+
     '<div class="target"><div class="eyebrow">An eclipse only the crew could see</div><p class="hook">On April 6, 2026, the Artemis II crew flew around the far side of the Moon and photographed the Moon blocking the Sun. It was a solar eclipse, but no one on Earth saw an eclipse that day.</p></div>'+
     '<p class="howto">Press <kbd>→</kbd>, <kbd>Space</kbd> or your clicker to step through. <kbd>P</kbd> pauses the motion. <kbd>F</kbd> goes full screen.</p>',
@@ -740,6 +740,7 @@ SCENES.push({id:'name-that-phase',tab:'Name that phase',eyebrow:'Go over · Chec
       st.ans.forEach((i,k)=>{const yy=y0+f(5)+k*f(16);moonFace(ctx,x0+cw/2,yy+f(5.5),f(5),i*TAU/8);T(ctx,PH[i],x0+cw/2,yy+f(13),f(1.9),{w:800});});ctx.restore();}
     g.tag='Not drawn to scale · Viewed from above the North Pole';}
 });
+
 
 /* ======================================================================
    NAVIGATION
