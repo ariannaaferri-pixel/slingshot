@@ -127,7 +127,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
       <div id="sceneIntro"></div>
       <ol class="steps" id="steps"></ol>
       <div class="extra" id="extra"></div>
-      <div class="teacher" id="teacher" hidden><div class="eyebrow">Ask the class</div><p id="teacherText"></p></div>
     </aside>
   </main>
   <footer class="bar">
@@ -135,9 +134,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
     <div class="dots" id="dots" aria-hidden="true"></div>
     <button class="btn primary" id="next" type="button">Next<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="btn" id="play" type="button">Pause</button>
-    <button class="btn" id="teacherBtn" type="button" aria-pressed="false">Teacher notes</button>
     <button class="btn" id="fsBtn" type="button">Full screen</button>
-    <span class="keys"><kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>P</kbd> pause · <kbd>T</kbd> notes</span>
+    <span class="keys"><kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>P</kbd> pause</span>
   </footer>
 </div>
 
@@ -345,9 +343,8 @@ function dayHour(h){const days=['Mon','Tue','Wed','Thu'];return days[Math.floor(
 SCENES.push({id:'start',tab:'Start',eyebrow:'Earth & Space Science · Unit 3',title:'The Earth-Moon System',
   intro:'<div class="target"><div class="eyebrow">Learning intention</div><p>Today we will be learning how the positions of the Sun, Earth, and Moon cause the Moon\'s phases, eclipses, and tides so we can use evidence to explain and predict these repeating cycles.</p></div>'+
     '<div class="target"><div class="eyebrow">An eclipse only the crew could see</div><p class="hook">On April 6, 2026, the Artemis II crew flew around the far side of the Moon and photographed the Moon blocking the Sun. It was a solar eclipse, but no one on Earth saw an eclipse that day.</p></div>'+
-    '<p class="howto">Press <kbd>→</kbd>, <kbd>Space</kbd> or your clicker to step through. <kbd>P</kbd> pauses the motion. <kbd>T</kbd> shows teacher notes.</p>',
+    '<p class="howto">Press <kbd>→</kbd>, <kbd>Space</kbd> or your clicker to step through. <kbd>P</kbd> pauses the motion. <kbd>F</kbd> goes full screen.</p>',
   steps:[],
-  ask:'What has to line up for an eclipse to happen, and why don\'t we see one every month? Take a few guesses. (Topics 4 and 5 answer both questions.)',
   enter(st){st.e=0.9;},
   draw(g){const {ctx,W,H,st}=g,f=g.fs;stars(ctx,W,H);st.e+=g.dt*TAU/16;
     const cx=W*0.5,cy=H*0.53,R=Math.min(W*0.3,H*0.37),er=R*0.22,mr=R*0.11;
@@ -369,7 +366,6 @@ SCENES.push({id:'same-side',tab:'Same side',eyebrow:'Notes 1 · The Moon\'s orbi
          'It also <b>rotates</b> once on its axis in the same <b>27.3 days</b>. Watch the orange mark.',
          'Rotation and revolution take the same time, so the <b>same side always faces Earth</b>.',
          'The <b>far side</b> is not always dark. It gets sunlight just like the near side. The Artemis II crew saw parts of it.'],
-  ask:'ESSRT page 2, Earth\'s Moon row: revolution 27.3 days, rotation 27.3 days. Use those two numbers to explain why we always see the same side. Watch for "the Moon doesn\'t spin." Click "No spin" to show what we would see if that were true.',
   enter(st){st.th=Math.PI*0.8;st.th0=st.th;st.real=true;},
   controls(st){const c=chips('The Moon\'s spin',[{label:'Spins once per orbit (real)',value:true},{label:'No spin (not real)',value:false}],v=>{st.real=v;c.set(v);});c.set(st.real);return [c];},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H);
@@ -406,7 +402,6 @@ SCENES.push({id:'phases',tab:'Phases',eyebrow:'Notes 1 · The Moon\'s orbit and 
          '<b>First quarter</b> and <b>third quarter</b>: the Moon is at a <b>right angle</b> to the Sun. We see half of the face lit.',
          '<b>Full moon</b>: <b>Earth is between</b> the Sun and the Moon. We see the whole lit half.',
          '<b>Waxing</b> = growing. <b>Waning</b> = shrinking. <b>Crescent</b> = less than half lit. <b>Gibbous</b> = more than half lit. One cycle takes about <b>29.5 days</b>.'],
-  ask:'Learning guide Model It #1-2: At which position does the Moon appear full? (E.) Which phase is at C? (First quarter.) Ask students to point to the half of the Moon that faces Earth before you reveal the phase.',
   enter(st){st.e=0.7;st.manual=null;},
   onStep(st,s){st.manual=null;st.c&&st.c.set(null);},
   controls(st){const opts='ABCDEFGH'.split('').map((l,i)=>({label:l,value:i}));opts.push({label:'Orbit',value:-1});
@@ -442,7 +437,6 @@ SCENES.push({id:'cycle',tab:'29.5 days',eyebrow:'Notes 1 · The Moon\'s orbit an
          'After <b>27.3 days</b>, the Moon has gone once around Earth. But Earth has also moved along its orbit around the Sun.',
          'The Moon needs about <b>2 more days</b> to line up with the Sun again. New moon to new moon takes about <b>29.5 days</b>.',
          'The Moon\'s position repeats about once a month, so <b>launch windows to the Moon</b> also repeat about once a month.'],
-  ask:'Learning guide Model It #4: A full moon occurred on November 24, 2026. Predict the date of the next full moon. (About December 23 or 24, 29.5 days later.)',
   enter(st){st.d=0;st.hold=0;},
   onStep(st,s){if(s===0)st.d=0;else if(s===1&&st.d>SID)st.d=0;else if(s===2&&st.d>SYN)st.d=SID;st.hold=0;},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H,0.7);
@@ -479,7 +473,7 @@ SCENES.push({id:'cycle',tab:'29.5 days',eyebrow:'Notes 1 · The Moon\'s orbit an
 /* ---------- 4 Solar vs. lunar eclipse ---------- */
 function eclipseSide(g,st,mode){const {ctx,W,H,step}=g,f=g.fs,cy=H*0.42;
   const Rs=H*0.3,sx=-Rs*0.45;
-  const u=Math.cos(st.ph),ym=H*0.2*u*u*u;
+  const ym=H*0.2*(1-ease(st.lp));
   drawSun(ctx,sx,cy,Rs);
   if(mode==='solar'){
     const xm=W*0.42,rm=H*0.035,xe=W*0.76,re=H*0.13;
@@ -537,11 +531,11 @@ SCENES.push({id:'eclipses',tab:'Solar vs. lunar',eyebrow:'Notes 2 · Eclipses',t
          'The darkest part of the Moon\'s shadow is small, so a <b>total</b> solar eclipse is seen only along a <b>narrow path</b>. Buffalo was in the path on April 8, 2024. New York City saw a partial eclipse.',
          '<b>Lunar eclipse</b>: Earth passes between the Sun and the Moon, and <b>Earth\'s shadow falls on the Moon</b>. It can only happen at <b>full moon</b>.',
          'Anyone on the <b>night side</b> of Earth can see a lunar eclipse. The Moon often turns a <b>coppery red</b>.'],
-  ask:'Eclipses Check for Understanding #1-2: Which diagram shows a lunar eclipse? (The one with the Moon in Earth\'s shadow.) During which phase can a solar eclipse occur? (New moon.) Ask: where is the Moon in each picture, and what phase would that be?',
-  enter(st){st.ph=0;st.mode='solar';},
-  onStep(st,s){st.mode=s<=2?'solar':'lunar';st.c&&st.c.set(st.mode);},
-  controls(st){const c=chips('Show',[{label:'Solar eclipse',value:'solar'},{label:'Lunar eclipse',value:'lunar'}],v=>{st.mode=v;c.set(v);});st.c=c;c.set(st.mode);return [c];},
-  draw(g){const {ctx,W,H,st}=g;stars(ctx,W,H,0.7);st.ph=mod(st.ph+g.dt*TAU/10,TAU);
+  enter(st){st.lp=0;st.mode='solar';},
+  onStep(st,s){const m=s<=2?'solar':'lunar';if(m!==st.mode){st.mode=m;st.lp=0;}st.c&&st.c.set(st.mode);},
+  controls(st){const c=chips('Show',[{label:'Solar eclipse',value:'solar'},{label:'Lunar eclipse',value:'lunar'}],v=>{if(v!==st.mode)st.lp=0;st.mode=v;c.set(v);});st.c=c;c.set(st.mode);
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Replay the line-up';b.addEventListener('click',e=>{e.stopPropagation();st.lp=0;});const w=document.createElement('div');w.appendChild(b);return [c,w];},
+  draw(g){const {ctx,W,H,st}=g;stars(ctx,W,H,0.7);st.lp=Math.min(1,st.lp+g.dt/3.5);
     eclipseSide(g,st,st.mode);
     g.tag='Not drawn to scale';}
 });
@@ -552,12 +546,11 @@ SCENES.push({id:'tilted-orbit',tab:'Not every month',eyebrow:'Notes 2 · Eclipse
          'The Moon\'s orbit is <b>tilted about 5°</b> compared with Earth\'s orbit around the Sun.',
          '<b>Most months</b>, the new moon passes a little <b>above or below the Sun</b>, so its shadow misses Earth. The full moon misses Earth\'s shadow too.',
          'An eclipse happens only when a new or full moon occurs while the Moon is <b>crossing the plane</b> of Earth\'s orbit. That lines up only <b>a few times each year</b>.'],
-  ask:'Cluster Set 1 #3: There is a full moon on December 23, 2026, but no lunar eclipse. Explain why. (The orbit is tilted, so that full moon passes above or below Earth\'s shadow.)',
   enter(st){st.th=Math.PI*0.4;st.om=90;st.season=false;st.tilt=0;},
   onStep(st,s){st.season=s>=3;st.c&&st.c.set(st.season);},
   controls(st){const c=chips('Time of year',[{label:'Most months',value:false},{label:'Eclipse season',value:true}],v=>{st.season=v;c.set(v);});st.c=c;c.set(st.season);return [c];},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H,0.6);
-    st.th=mod(st.th+g.dt*TAU/10,TAU);
+    {const dd=Math.min(Math.abs(wrapPi(st.th-Math.PI)),Math.abs(wrapPi(st.th)));st.th=mod(st.th+g.dt*TAU/26*(dd<0.35?0.3:1),TAU);}
     st.om=smooth(st.om,st.season?0:90,g.rdt,2.2);
     st.tilt=smooth(st.tilt,step>=1?1:0,g.rdt,2.5);
     const el=11*D2R,inc=13*D2R*st.tilt,om=st.om*D2R;
@@ -617,7 +610,6 @@ SCENES.push({id:'tides',tab:'Two bulges',eyebrow:'Notes 3 · Tides',title:'Tides
          'On the far side, the Moon pulls the solid Earth more than the water farthest away. That water is left behind as a <b>second bulge</b>.',
          'Earth rotates through both bulges, so most coasts get <b>two high tides and two low tides</b> about every <b>24 hours 50 minutes</b>. High tides are about <b>12½ hours</b> apart.',
          'The Moon moves along its orbit, so Earth has to turn a little farther to catch up. High tide comes about <b>50 minutes later each day</b>.'],
-  ask:'Tides Check for Understanding #2: On Monday, the afternoon high tide was at 2:10 p.m. Predict Tuesday\'s afternoon high tide. (About 3:00 p.m.) Pause on the graph and have students find the time between two high tides.',
   enter(st){st.h=6;st.b1=0;st.b2=0;},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H,0.6);
     st.h+=g.dt*2.2;if(st.h>=48)st.h-=48;const h=st.h;
@@ -629,6 +621,10 @@ SCENES.push({id:'tides',tab:'Two bulges',eyebrow:'Notes 3 · Tides',title:'Tides
     const fn=a=>{const c=Math.cos(a-psi);return 1.06+0.2*(c>0?st.b1*c*c:st.b2*c*c)-0.05*((st.b1+st.b2)/2)*(1-c*c);};
     ctx.beginPath();for(let i=0;i<=180;i++){const a=i/180*TAU,rr_=r*fn(a),p=P2(cx,cy,a,rr_);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}ctx.closePath();ctx.fillStyle='rgba(74,140,226,0.55)';ctx.fill();ctx.strokeStyle='rgba(150,195,250,0.8)';ctx.lineWidth=1.8;ctx.stroke();
     const info=topEarth(ctx,cx,cy,r,pb+74*D2R,Math.PI);
+    if(st.b1>0.5){const hp=P2(cx,cy,psi,r*1.45);T(ctx,'High tide',hp[0],hp[1],f(1.9),{w:800,c:'#9cc6fa',bg:'rgba(10,19,39,0.85)',fit:W});}
+    if(st.b2>0.5){const hp=P2(cx,cy,psi+Math.PI,r*1.45);T(ctx,'High tide',hp[0],hp[1],f(1.9),{w:800,c:'#9cc6fa',bg:'rgba(10,19,39,0.85)',fit:W});
+      [psi+Math.PI/2,psi-Math.PI/2].forEach(a=>{const lp=P2(cx,cy,a,r*1.3);T(ctx,'Low tide',lp[0],lp[1],f(1.8),{w:700,c:C.muted,bg:'rgba(10,19,39,0.85)',fit:W});});}
+    if(step===1||step===2){T(ctx,'Blue = ocean water',f(2),H-f(4),f(1.8),{al:'left',w:700,c:'#9cc6fa'});}
     const md=r*2.25,mp=P2(cx,cy,psi,md);moonTop(ctx,mp[0],mp[1],r*0.2,Math.PI);T(ctx,'Moon',mp[0],mp[1]-r*0.2-f(2.4),f(2),{w:800});
     if(step===1||step===2){const L=r*0.55,dirx=Math.cos(psi),diry=-Math.sin(psi);
       [[1.08,1,'Strongest pull'],[0,0.68,''],[-1.08,0.42,'Weakest pull']].forEach(([o,k,lab])=>{const x=cx+dirx*r*o,y=cy+diry*r*o;arrow(ctx,x,y,x+dirx*L*k,y+diry*L*k,{c:C.orange,w:3.2,head:12});
@@ -659,7 +655,6 @@ SCENES.push({id:'spring-neap',tab:'Spring & neap',eyebrow:'Notes 3 · Tides',tit
          '<b>Spring tides</b>: at <b>new moon and full moon</b>, the Sun, Earth, and Moon are in a line, and their pulls combine. <b>Greatest tidal range</b>.',
          '<b>Neap tides</b>: at <b>first and third quarter</b>, the Sun and Moon pull at <b>right angles</b>. <b>Smallest tidal range</b>.',
          'Spring tides have <b>nothing to do</b> with the season of spring. They happen about every two weeks, at every new moon and full moon.'],
-  ask:'Cluster Set 1 #2: On which date would New York City most likely have neap tides: Dec. 8, Dec. 17, Dec. 23, or Jan. 7? (December 17, the first quarter moon.) Tides CFU #1: spring tides happen at new moon and full moon.',
   enter(st){st.e=0.6;st.manual=null;st.tt=0;},
   onStep(st,s){st.manual=null;st.tt=0;st.c&&st.c.set(null);},
   controls(st){const c=chips('Jump to a phase',[{label:'New moon',value:0},{label:'First quarter',value:1},{label:'Full moon',value:2},{label:'Third quarter',value:3},{label:'Orbit',value:-1}],v=>{st.manual=v;c.set(v);});st.c=c;c.set(st.manual);return [c];},
@@ -697,9 +692,8 @@ SCENES.push({id:'spring-neap',tab:'Spring & neap',eyebrow:'Notes 3 · Tides',tit
 /* ---------- 8 Name that phase ---------- */
 SCENES.push({id:'name-that-phase',tab:'Name that phase',eyebrow:'Go over · Check for understanding',title:'Name that phase',
   steps:[],
-  ask:'Before the reveal, have everyone point to the Sun first. Then find new moon (the Moon between Earth and the Sun) and count counterclockwise.',
   enter(st){this.newRound(st);},
-  newRound(st){const prev=st.sig;do{st.sunK=Math.floor(Math.random()*4);st.off=Math.floor(Math.random()*8);st.q=Math.floor(Math.random()*4);st.pick=Math.floor(Math.random()*8);st.flip=Math.random()<0.5;st.sig=[st.sunK,st.off,st.q,st.pick,st.flip].join('-');}while(st.sig===prev);st.reveal=0;
+  newRound(st){const prev=st.sig;do{st.sunK=Math.floor(Math.random()*4);st.off=Math.floor(Math.random()*8);st.q=Math.floor(Math.random()*4);st.pick=Math.floor(Math.random()*8);st.flip=Math.random()<0.5;st.sig=[st.sunK,st.off,st.q,st.pick,st.flip].join('-');}while(st.sig===prev);st.reveal=0;st.sel=null;
     const L=i=>'ABCDEFGH'[(i+st.off)%8];
     const why=['The Moon is between Earth and the Sun, so its lit half faces away from us.','The Moon has just passed new moon, so a thin sliver on the right is lit. Less than half lit.','The Moon is at a right angle to the Sun, a quarter of the way past new moon. The right half is lit.','More than half of the face is lit and the lit part is still growing.','Earth is between the Sun and the Moon, so we see the whole lit half.','More than half of the face is lit, and the lit part is now shrinking.','The Moon is at a right angle to the Sun, three quarters of the way around. The left half is lit.','Only a thin sliver on the left is lit, and it keeps shrinking toward new moon.'];
     let q,a,ans;
@@ -712,16 +706,23 @@ SCENES.push({id:'name-that-phase',tab:'Name that phase',eyebrow:'Go over · Chec
     st.ans=ans;
     this.steps=[q,'Answer: '+a,'Shortcut: <b>find the Sun first</b>. New moon sits between Earth and the Sun. Then go <b>counterclockwise</b>: waxing, full, waning.'];},
   controls(st){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='New diagram';b.addEventListener('click',e=>{e.stopPropagation();this.newRound(st);goScene(cur,0,true);});const w=document.createElement('div');w.appendChild(b);return [w];},
+  click(st,x,y){const h=(st.hits||[]).find(o=>Math.hypot(o.x-x,o.y-y)<o.r);if(!h)return false;st.sel=h.i;return true;},
   draw(g){const {ctx,W,H,st,step}=g,f=g.fs;stars(ctx,W,H,0.6);
     st.reveal=smooth(st.reveal,step>=1?1:0,g.rdt,5);
     const sunA=st.sunK*Math.PI/2,cx=W*0.5,cy=H*0.52,R=Math.min(W*0.26,H*0.33),er=R*0.2,mr=R*0.11;
     rays(g,cx,cy,sunA,R*1.62,R*0.26,R*0.3);
     dashCircle(ctx,cx,cy,R);
     topEarth(ctx,cx,cy,er,0.7,sunA);
-    for(let i=0;i<8;i++){const a=sunA+i*TAU/8,p=P2(cx,cy,a,R);moonTop(ctx,p[0],p[1],mr,sunA);
+    st.hits=[];
+    for(let i=0;i<8;i++){const a=sunA+i*TAU/8,p=P2(cx,cy,a,R);moonTop(ctx,p[0],p[1],mr,sunA);st.hits.push({x:p[0],y:p[1],r:mr*1.5,i:i});
+      if(st.sel===i)circle(ctx,p[0],p[1],mr*1.6,null,C.blue,3.5);
       const lp=P2(cx,cy,a,R*1.27);T(ctx,'ABCDEFGH'[(i+st.off)%8],lp[0],lp[1],f(2.8),{w:800});
       if(st.reveal>0.02&&st.ans.indexOf(i)>=0){ctx.save();ctx.globalAlpha=st.reveal;circle(ctx,p[0],p[1],mr*1.6,null,C.orange,3.5);ctx.restore();}}
     arcArrow(ctx,cx,cy,R*0.55,sunA+0.5,sunA+1.6,'rgba(238,242,248,0.6)',2.2);
+    if(st.sel!=null){const cw=f(22),x0=f(2.5),y0=f(2.5);card(ctx,x0,y0,cw,f(22),{stroke:C.blue});
+      T(ctx,'POSITION '+'ABCDEFGH'[(st.sel+st.off)%8],x0+cw/2,y0+f(2.8),f(1.6),{c:C.blue,w:700,fit:W});
+      moonFace(ctx,x0+cw/2,y0+f(10.5),f(5.5),st.sel*TAU/8);T(ctx,PH[st.sel],x0+cw/2,y0+f(18.8),f(1.9),{w:800});}
+    else T(ctx,'Click any Moon to see how it looks from New York',f(2.5),f(3.5),f(1.9),{al:'left',w:700,c:C.blue});
     if(st.reveal>0.02){ctx.save();ctx.globalAlpha=st.reveal;const cw=f(22),x0=W-cw-f(2.5),y0=f(2.5),n=st.ans.length,chh=f(6)+n*f(16);card(ctx,x0,y0,cw,chh);
       T(ctx,'SEEN FROM NEW YORK',x0+cw/2,y0+f(2.8),f(1.5),{c:C.orange,w:600});
       st.ans.forEach((i,k)=>{const yy=y0+f(5)+k*f(16);moonFace(ctx,x0+cw/2,yy+f(5.5),f(5),i*TAU/8);T(ctx,PH[i],x0+cw/2,yy+f(13),f(1.9),{w:800});});ctx.restore();}
@@ -733,7 +734,7 @@ SCENES.push({id:'name-that-phase',tab:'Name that phase',eyebrow:'Go over · Chec
    ====================================================================== */
 const tabsEl=document.getElementById('tabs'),stepsEl=document.getElementById('steps'),extraEl=document.getElementById('extra'),dotsEl=document.getElementById('dots');
 const titleEl=document.getElementById('sceneTitle'),eyeEl=document.getElementById('sceneEyebrow'),introEl=document.getElementById('sceneIntro');
-const nextBtn=document.getElementById('next'),prevBtn=document.getElementById('prev'),playBtn=document.getElementById('play'),teacherBtn=document.getElementById('teacherBtn'),teacherEl=document.getElementById('teacher'),teacherText=document.getElementById('teacherText'),tagEl=document.getElementById('stageTag'),fsBtn=document.getElementById('fsBtn');
+const nextBtn=document.getElementById('next'),prevBtn=document.getElementById('prev'),playBtn=document.getElementById('play'),tagEl=document.getElementById('stageTag'),fsBtn=document.getElementById('fsBtn');
 SCENES.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='tab';b.innerHTML=(i?'<span class="n">'+i+'</span>':'')+s.tab;b.addEventListener('click',()=>goScene(i,0));tabsEl.appendChild(b);s.st={};});
 function nSteps(sc){return Math.max(1,sc.steps.length);}
 function renderSteps(){const sc=SCENES[cur];stepsEl.innerHTML='';sc.steps.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML='<span class="num">'+(i+1)+'</span><span>'+t+'</span>';li.hidden=i>step;if(i===step)li.className='now';stepsEl.appendChild(li);});
@@ -748,7 +749,6 @@ function goScene(i,s,keepState){cur=clamp(i,0,SCENES.length-1);const sc=SCENES[c
   if(sc.onStep)sc.onStep(sc.st,step);
   eyeEl.textContent=sc.eyebrow;titleEl.textContent=sc.title;introEl.innerHTML=sc.intro||'';introEl.hidden=!sc.intro;
   extraEl.innerHTML='';if(sc.controls){sc.controls.call(sc,sc.st).forEach(el=>extraEl.appendChild(el));}
-  teacherText.textContent=sc.ask||'';
   [...tabsEl.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===cur)));
   const tb=tabsEl.children[cur];if(tb&&tb.scrollIntoView)try{tb.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
   renderSteps();
@@ -758,12 +758,9 @@ function setStep(s){const sc=SCENES[cur];step=s;stepAt=performance.now();if(sc.o
 function next(){const sc=SCENES[cur];if(step<nSteps(sc)-1)setStep(step+1);else if(cur<SCENES.length-1)goScene(cur+1,0);}
 function prev(){if(step>0)setStep(step-1);else if(cur>0){goScene(cur-1,0);const sc=SCENES[cur];const last=nSteps(sc)-1;for(let i=1;i<=last;i++)setStep(i);}}
 nextBtn.addEventListener('click',next);prevBtn.addEventListener('click',prev);
-stage.addEventListener('click',next);
+stage.addEventListener('click',e=>{const sc=SCENES[cur];if(sc.click){const r=stage.getBoundingClientRect();if(sc.click.call(sc,sc.st,e.clientX-r.left,e.clientY-r.top))return;}next();});
 function setPlaying(p){playing=p;playBtn.textContent=p?'Pause':'Play';}
 playBtn.addEventListener('click',()=>setPlaying(!playing));
-let notesOn=false;try{notesOn=localStorage.getItem('emn-notes')==='1';}catch(e){}
-function setNotes(v){notesOn=v;teacherEl.hidden=!v;teacherBtn.setAttribute('aria-pressed',String(v));try{localStorage.setItem('emn-notes',v?'1':'0');}catch(e){}}
-teacherBtn.addEventListener('click',()=>setNotes(!notesOn));setNotes(notesOn);
 const canFS=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);if(!canFS)fsBtn.hidden=true;
 function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
 fsBtn.addEventListener('click',toggleFS);
@@ -773,7 +770,6 @@ window.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName;if(e.alt
   if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!onBtn)){if(inRange&&e.key==='ArrowRight')return;e.preventDefault();next();}
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){if(inRange&&e.key==='ArrowLeft')return;e.preventDefault();prev();}
   else if(e.key==='p'||e.key==='P'||e.key==='k'){setPlaying(!playing);}
-  else if(e.key==='t'||e.key==='T'){setNotes(!notesOn);}
   else if(e.key==='f'||e.key==='F'){if(canFS)toggleFS();}
   else if(e.key==='Home'){goScene(0,0);}
 });
