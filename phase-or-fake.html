@@ -81,7 +81,10 @@ button{font:inherit;cursor:pointer}
 .pic svg{width:100%;height:auto;display:block}
 .pic .plab{font:700 36px var(--body);fill:#FFFFFF;paint-order:stroke;stroke:rgba(14,22,48,.55);stroke-width:6px;stroke-linejoin:round}
 .pic .glab{font:700 36px var(--body);fill:#FFFFFF}
-.replay{display:flex;justify-content:flex-end;margin-top:-4px}
+.replay{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:-4px}
+.pic .hlab{font:700 32px var(--body);fill:#F2C14E;paint-order:stroke;stroke:#0E1630;stroke-width:8px;stroke-linejoin:round}
+.hintbox{background:rgba(242,193,78,.12);border:2px solid var(--gold);border-radius:14px;padding:12px 16px;font-size:17px}
+.hintbox strong{color:var(--gold)}
 .onpaper{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:16px;color:var(--muted)}
 .onpaper strong{color:var(--text)}
 .q{font-family:var(--display);font-size:26px;font-weight:700;text-align:center}
@@ -161,7 +164,7 @@ button{font:inherit;cursor:pointer}
   ];
 
   // ---------- State ----------
-  const S = { view: "start", i: 0, picks: Array(6).fill(null) };
+  const S = { view: "start", i: 0, picks: Array(6).fill(null), hints: Array(6).fill(false) };
 
   // ---------- Drawing helpers ----------
   const C = { sky: "#0E1630", panel: "#17224A", text: "#F3F1E8", gold: "#F2C14E", blue: "#3E6FE0", land: "#7FA0E8", lit: "#F3F1E8", dark: "#4A5270" };
@@ -228,6 +231,27 @@ button{font:inherit;cursor:pointer}
       const day = `<rect width="993" height="562" fill="${PC.sky3}"/><circle cx="497" cy="250" r="110" fill="${PC.sun}"/><circle cx="${f(mx)}" cy="250" r="110" fill="#1A2448"/>` + ground() + plab(40, 70, "Tomorrow afternoon?");
       return `<g opacity="${(1 - d).toFixed(2)}">${night}</g><g opacity="${d.toFixed(2)}">${day}</g>`; } },
   ];
+
+  // ---------- Hints: gold labels drawn over the post animation, plus one line of text. They point, never answer. ----------
+  const hlab = (x, y, txt, op, anchor = "middle") => op <= 0.01 ? "" : `<text class="hlab" x="${x}" y="${y}" text-anchor="${anchor}" opacity="${op.toFixed(2)}">${txt}</text>`;
+  const hring = (cx, cy, r, op) => op <= 0.01 ? "" : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" opacity="${op.toFixed(2)}"/>`;
+  const hline = (d, op) => op <= 0.01 ? "" : `<path d="${d}" fill="none" stroke="${C.gold}" stroke-width="6" stroke-dasharray="16 12" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+  const HINTS = [
+    { text: "Find the Sun. Then find the lit side of the Moon. The lit side of the Moon always faces the Sun. Do they match in this picture?",
+      over: t => { const a = eo(seg(t, .8, 1.3)), b = eo(seg(t, 1.8, 2.3));
+        return hring(164, 470, 90, a) + hlab(272, 452, "The Sun is here", a, "start") + hring(386, 293, 78, b) + hlab(386, 196, "Which side is lit?", b); } },
+    { text: "Earth’s shadow falling on the Moon has a special name. Is that the same thing as a phase? Think about which half of the Moon the Sun always lights.",
+      over: t => hlab(496, 80, "Shadow on the Moon: phase or eclipse?", eo(seg(t, .8, 1.3))) },
+    { text: "At full Moon, where is Earth compared to the Sun and the Moon? Picture all three in a line.",
+      over: t => { const a = eo(seg(t, 2.5, 3.1)); return hline("M222 410 L796 470", a) + hlab(509, 360, "Opposite sides of the sky", a); } },
+    { text: "Think about spring tides. Which Moon phases line up the Sun, Earth, and Moon?",
+      over: t => { const a = eo(seg(t, .6, 1.1)); return hring(830, 110, 78, a) + hlab(790, 240, "What phase is this?", a); } },
+    { text: "The dark part of a crescent is not empty space. What is it really? Could light from a star get through it?",
+      over: t => { const a = eo(seg(t, .8, 1.3)); return hring(497, 250, 176, a) + hlab(497, 458, "Is the dark part empty?", a); } },
+    { text: "Which Moon phase is needed for a solar eclipse? About how long does it take to get there from a full Moon?",
+      over: t => hlab(497, 533, "Which phase makes a solar eclipse?", eo(seg(t, 3, 3.5))) },
+  ];
+  const clipFor = k => ({ dur: CLIPS[k].dur, draw: t => CLIPS[k].draw(t) + (S.hints[k] ? HINTS[k].over(t) : "") });
 
   // ---------- Evidence animations (only after Check answers; each plays once) ----------
   function space() {
@@ -304,6 +328,15 @@ button{font:inherit;cursor:pointer}
       <article class="post"><div class="who">${avatar}<span>${esc(P.handle)}</span></div><p class="text">${esc(P.text)}</p>
       <div class="pic"><svg ${live ? 'id="clip" ' : ""}viewBox="0 0 993 562" role="img" aria-label="Animation attached to post ${k + 1}">${CLIPS[k].draw(CLIPS[k].dur)}</svg></div></article></div>`;
   };
+  const hintBox = k => S.hints[k] ? `<p class="hintbox"><strong>Hint:</strong> ${esc(HINTS[k].text)}</p>` : "";
+  const hintWire = k => {
+    document.getElementById("hintBtn").onclick = () => {
+      S.hints[k] = !S.hints[k];
+      document.getElementById("hintBtn").textContent = S.hints[k] ? "Hide hint" : "Need a hint?";
+      document.getElementById("hintSlot").innerHTML = hintBox(k);
+      play("clip", clipFor(k));
+    };
+  };
   function dots() {
     if (["results", "explain", "share"].includes(S.view)) { dotsEl.innerHTML = ""; return; }
     dotsEl.innerHTML = POSTS.map((_, k) => `<span class="dot${S.picks[k] ? " done" : ""}${S.view === "post" && S.i === k ? " here" : ""}" title="Post ${k + 1}"></span>`).join("") +
@@ -321,7 +354,7 @@ button{font:inherit;cursor:pointer}
         <div class="box"><b>Learning Intention</b><p>Today we will be learning to spot mistakes about the Moon so we can use what causes phases, eclipses, and tides as evidence to correct them.</p></div>
         <div class="box"><b>Success Criteria</b><ul><li>I can decide whether a claim about the Moon is real or fake.</li><li>I can correct a fake claim using evidence about the positions of the Sun, Earth, and Moon.</li></ul></div>
         <div class="box"><b>Directions</b><p>You are a fact-checker. For each post, circle <strong>PHASE</strong> (real) or <strong>FAKE</strong>. If it is fake, write a Community Note that fixes it using evidence from LG3. If it is real, write one piece of evidence that proves it. (All accounts are made up.)</p></div>
-        <div class="how"><div><strong>1. Watch the post</strong>Each post plays a short animation. Press Replay to see it again.</div><div><strong>2. Write on your paper</strong>Circle PHASE or FAKE and write your note, then pick the same answer here.</div><div><strong>3. Check at the end</strong>Answers unlock after all 6 posts.</div></div>
+        <div class="how"><div><strong>1. Watch the post</strong>Each post plays a short animation. Stuck? Press Need a hint.</div><div><strong>2. Write on your paper</strong>Circle PHASE or FAKE and write your note, then pick the same answer here.</div><div><strong>3. Check at the end</strong>Answers unlock after all 6 posts.</div></div>
         <div><button class="btn" id="startBtn">Start with Post 1</button></div>
       </section>`;
       document.getElementById("startBtn").onclick = () => go("post", 0);
@@ -332,7 +365,8 @@ button{font:inherit;cursor:pointer}
       app.innerHTML = `<section class="ask">
         ${k === 0 ? `<p class="together">Do Post 1 together as a class.</p>` : ""}
         ${postCard(k, true)}
-        <div class="replay"><button class="btn ghost small" id="replayClip">Replay post</button></div>
+        <div class="replay"><button class="btn ghost small" id="hintBtn">${S.hints[k] ? "Hide hint" : "Need a hint?"}</button><button class="btn ghost small" id="replayClip">Replay post</button></div>
+        <div id="hintSlot">${hintBox(k)}</div>
         <p class="onpaper"><strong>On your paper:</strong> circle PHASE or FAKE for Post ${k + 1}, then write your Community Note or Evidence.</p>
         <p class="q" id="qlabel">Phase or fake?</p>
         <div class="picks" role="radiogroup" aria-labelledby="qlabel">
@@ -349,10 +383,11 @@ button{font:inherit;cursor:pointer}
         app.querySelectorAll(".pick").forEach(x => x.setAttribute("aria-checked", x === b));
         document.getElementById("next").disabled = false; document.getElementById("hint").textContent = ""; dots();
       });
-      document.getElementById("replayClip").onclick = () => play("clip", CLIPS[k]);
+      document.getElementById("replayClip").onclick = () => play("clip", clipFor(k));
+      hintWire(k);
       document.getElementById("back").onclick = () => k === 0 ? go("start") : go("post", k - 1);
       document.getElementById("next").onclick = () => last ? go("review") : go("post", k + 1);
-      play("clip", CLIPS[k]);
+      play("clip", clipFor(k));
       return;
     }
     if (S.view === "review") {
@@ -380,7 +415,7 @@ button{font:inherit;cursor:pointer}
         <div class="nav"><button class="btn ghost" id="again">Start over</button><button class="btn" id="why">See why, post by post</button></div>
       </section>`;
       document.getElementById("why").onclick = () => go("explain", 0);
-      document.getElementById("again").onclick = () => { S.picks.fill(null); go("start"); };
+      document.getElementById("again").onclick = () => { S.picks.fill(null); S.hints.fill(false); go("start"); };
       return;
     }
     if (S.view === "explain") {
