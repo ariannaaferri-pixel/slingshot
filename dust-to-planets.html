@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Dust to Planets</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lexend:wght@400;700&display=swap">
+<style>
+/* Page: one centered column. Title, the animation with a big play button, controls, then step buttons to jump around. */
+:root{ --paper:#F6F1E7; --blue:#2F6FD6; --ink:#1D2433; --coral:#E2583E; --soft:#E6E1D8; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:"Inter",system-ui,sans-serif;padding:20px 16px 40px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:"Lexend","Inter",sans-serif;font-size:clamp(28px,5vw,44px);margin:0;line-height:1.1}
+.lede{margin:0;font-size:18px;color:#4a5160}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:0 10px 30px rgba(0,0,0,.18);cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.open-play{display:none!important}
+.bigplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(29,36,51,.28);border:0;cursor:pointer;color:#fff;font:700 clamp(18px,3vw,30px) "Lexend",sans-serif}
+.bigplay span.circle{width:clamp(84px,14vw,150px);height:clamp(84px,14vw,150px);border-radius:50%;background:var(--coral);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .15s}
+.bigplay:hover span.circle,.bigplay:focus-visible span.circle{transform:scale(1.06)}
+.bigplay svg{width:42%;height:42%;margin-left:8%}
+.bigplay[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{font:600 16px "Inter",sans-serif;border:0;border-radius:999px;padding:10px 18px;background:var(--blue);color:#fff;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.scrub{flex:1;min-width:160px;accent-color:var(--coral);height:28px}
+.time{font-variant-numeric:tabular-nums;font-weight:600;min-width:92px;text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:8px}
+.step{font:600 15px "Inter",sans-serif;border:2px solid var(--soft);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;min-height:44px}
+.step.on{border-color:var(--coral);color:var(--coral)}
+.tip{margin:0;font-size:14px;color:#5a6170}
+</style>
+<style>
+#stage{ --display:"Lexend", "Inter", system-ui, sans-serif; --sans:"Inter", system-ui, sans-serif }
+#stage { --ground:#F6F1E7; --main:#2F6FD6; --second:#1D2433; --accent:#E2583E; color:var(--second); font-family:var(--sans, system-ui, sans-serif) }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:22px } .words > * { margin:0 }
+.line { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:72px; line-height:1.08; font-weight:700 } .sub { font-size:36px; line-height:1.3 }
+.tag { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:32px; font-weight:700; color:var(--main) }
+#stage { --desk:color-mix(in srgb, var(--second) 13%, var(--ground)); --grain:color-mix(in srgb, var(--second) 19%, var(--ground)); --plate:var(--ground); --rim:color-mix(in srgb, var(--second) 6%, var(--ground)); --ridge:color-mix(in srgb, var(--second) 16%, var(--ground)); --clay1:var(--main); --clay2:var(--accent); --clay3:color-mix(in srgb, var(--main) 45%, var(--accent)); --clay4:color-mix(in srgb, var(--main) 42%, var(--ground)); --guide:color-mix(in srgb, var(--main) 50%, var(--ground)) }
+.art { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.card { position:absolute; left:1210px; top:80px; right:70px; bottom:80px; border-radius:32px; background:var(--ground); box-shadow:0 14px 40px rgba(0,0,0,.18) }
+.count { position:absolute; left:1270px; bottom:140px; display:flex; flex-direction:column; gap:6px } .count > * { margin:0 }
+.count-label { font-size:32px; font-weight:600; color:color-mix(in srgb, var(--second) 78%, var(--ground)) }
+.count-num { font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:160px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent) }
+.edge { position:absolute; inset:0; pointer-events:none; background:radial-gradient(90% 90% at 36% 50%, transparent 62%, color-mix(in srgb, var(--second) 16%, transparent)) }
+.note { font-size:34px; line-height:1.3; padding:18px 22px; border-radius:18px; background:color-mix(in srgb, var(--main) 12%, var(--ground)) }
+.call { position:absolute; left:0; top:0; max-width:380px; padding:12px 22px; border-radius:22px; background:var(--ground); border:4px solid var(--accent); box-shadow:0 8px 22px rgba(0,0,0,.2) }
+.call-text { margin:0; font-family:var(--display, var(--sans, system-ui, sans-serif)); font-size:32px; line-height:1.15; font-weight:700; color:var(--second) }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>From Dust to Planets</h1>
+  <p class="lede">Watch how to model planet formation with Play-Doh. Press play, then follow along on your worksheet.</p>
+  <div class="player" id="player" aria-label="Animation: how to model accretion with Play-Doh">
+    <div id="stage"></div>
+    <button class="bigplay" id="bigplay" type="button" aria-label="Play the animation"><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z" fill="#fff"/></svg></span><span id="biglabel">Press play</span></button>
+  </div>
+  <div class="bar">
+    <button class="btn" id="toggle" type="button">Play</button>
+    <button class="btn ghost" id="restart" type="button">Restart</button>
+    <input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation position">
+    <span class="time" id="time">0:00 / 0:00</span>
+  </div>
+  <div class="steps" id="steps"></div>
+  <p class="tip">Tip: press the space bar to play or pause. Click a step to jump to it.</p>
+</div>
+<script>
+// A small player for the animation: every frame is worked out from the time alone.
+(function () {
+  const clamp01 = (x) => x < 0 ? 0 : x > 1 ? 1 : x;
+  const H = {
+    clamp01, clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
+    seg: (t, a, b) => b === a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a)),
+    lerp: (a, b, x) => a + (b - a) * x,
+    eo: (x) => 1 - Math.pow(1 - clamp01(x), 3),
+    ei: (x) => Math.pow(clamp01(x), 3),
+    eio: (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },
+    eob: (x, o) => { o = o == null ? 1.4 : o; x = clamp01(x); const c = o + 1; return 1 + c * Math.pow(x - 1, 3) + o * Math.pow(x - 1, 2); },
+    rng(seed) { let a = (seed * 2654435761) >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
+    h(html) { const tp = document.createElement('template'); tp.innerHTML = html.trim(); return tp.content.childElementCount === 1 ? tp.content.firstElementChild : tp.content; },
+    count(el, t, t0, t1, opts) {
+      if (el._final === undefined) el._final = el.textContent;
+      const v = parseFloat(el._final), from = opts && opts.from != null ? opts.from : v / 2;
+      el.textContent = t >= t1 ? el._final : String(Math.round(H.lerp(from, v, H.eo(H.seg(t, t0, t1)))));
+    },
+    TextFx: {
+      fadeFromRight(el, t, t0, o) {
+        o = o || {};
+        if (!el._words) {
+          const words = el.textContent.split(' ');
+          el.textContent = '';
+          el._words = words.map((w, i) => {
+            const s = document.createElement('span'); s.textContent = w; s.style.display = 'inline-block';
+            el.appendChild(s); if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+            return s;
+          });
+        }
+        const st = o.stagger || 0.11, du = o.dur || 0.5, dx = o.dx || 30;
+        el._words.forEach((s, i) => { const q = H.eo(H.seg(t, t0 + i * st, t0 + i * st + du)); s.style.opacity = q; s.style.transform = 'translateX(' + ((1 - q) * dx).toFixed(1) + 'px)'; });
+      },
+    },
+  };
+  window.__H = H;
+  const stage = document.getElementById('stage');
+  const list = [];
+  let start = 0;
+  window.RUN = function (id, label, dur, body) {
+    const box = document.createElement('div'); box.className = 'scene'; stage.appendChild(box);
+    const kit = Object.assign({}, H, { stage: box, dur: dur, start: start, W: 1920, H: 1080 });
+    let def = null;
+    kit.scene = (sid, d) => { def = d; };
+    body(kit);
+    list.push({ id, label, dur, start, box, kit, def });
+    start += dur;
+  };
+  window.__list = list;
+  window.__total = () => start;
+})();
+</script>
+<script>
+// The lab table, seen from straight above. Scenes stage these drawings; none redraws one.
+window.W = {
+  CX: 700, CY: 540, PR: 400,
+  CLAY: ['var(--clay1)', 'var(--clay2)', 'var(--clay3)', 'var(--clay4)'],
+  LUMP: [[130, 250], [130, 440], [130, 630], [130, 820]],
+  // Table top with a few long seeded grain lines.
+  desk(kit) {
+    const r = kit.rng(3);
+    let s = '<rect class="desk-top" width="1920" height="1080" style="fill:var(--desk)"/><g class="desk-grain">';
+    for (let i = 0; i < 14; i++) {
+      const y = r() * 1080;
+      s += '<path d="M-20 ' + y.toFixed(0) + ' Q960 ' + (y + (r() - 0.5) * 60).toFixed(0) + ' 1940 ' + (y + (r() - 0.5) * 40).toFixed(0) + '" style="fill:none;stroke:var(--grain);stroke-width:' + (2 + r() * 3).toFixed(1) + ';opacity:.55"/>';
+    }
+    return s + '</g>';
+  },
+  // The paper plate: shadow, fluted rim, flat middle.
+  plate(cls) {
+    const c = W.CX, y = W.CY, R = W.PR;
+    return '<g class="' + cls + '">' +
+      '<circle cx="' + (c + 10) + '" cy="' + (y + 16) + '" r="' + R + '" style="fill:rgba(0,0,0,.16)"/>' +
+      '<circle cx="' + c + '" cy="' + y + '" r="' + R + '" style="fill:var(--rim)"/>' +
+      '<circle cx="' + c + '" cy="' + y + '" r="' + (R - 24) + '" style="fill:none;stroke:var(--ridge);stroke-width:34;stroke-dasharray:5 9"/>' +
+      '<circle cx="' + c + '" cy="' + y + '" r="' + (R - 52) + '" style="fill:var(--plate)"/>' +
+      '<circle cx="' + c + '" cy="' + y + '" r="' + (R - 52) + '" style="fill:none;stroke:var(--ridge);stroke-width:3;opacity:.7"/>' +
+      '<path d="M' + (c - 250) + ' ' + (y - 150) + ' Q' + (c - 170) + ' ' + (y - 260) + ' ' + (c - 40) + ' ' + (y - 290) + '" style="fill:none;stroke:var(--rim);stroke-width:16;stroke-linecap:round;opacity:.8"/></g>';
+  },
+  // Four lumps of clay along the left of the table. Each group sits at its spot, so a scene can scale it.
+  lumps(cls) {
+    return W.LUMP.map((p, i) => '<g class="' + cls + '-' + i + '" transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+      '<ellipse cx="6" cy="14" rx="74" ry="50" style="fill:rgba(0,0,0,.18)"/>' +
+      '<path d="M-72 8 Q-78 -40 -30 -52 Q10 -66 46 -48 Q80 -30 72 12 Q66 50 10 54 Q-62 58 -72 8 Z" style="fill:' + W.CLAY[i] + '"/>' +
+      '<path d="M30 44 Q62 36 68 8" style="fill:none;stroke:color-mix(in srgb, ' + W.CLAY[i] + ' 70%, var(--second));stroke-width:8;stroke-linecap:round;opacity:.5"/>' +
+      '<ellipse cx="-26" cy="-26" rx="26" ry="11" transform="rotate(-18 -26 -26)" style="fill:color-mix(in srgb, ' + W.CLAY[i] + ' 40%, var(--ground));opacity:.85"/></g>').join('');
+  },
+  // The 36 pieces: where each starts, which clump it joins in round 1, which planet in round 2. Worked out once, the same every time.
+  dust(kit) {
+    if (W._d) return W._d;
+    const r = kit.rng(11), RAD = [58, 102, 146, 188, 228, 266, 302], planets = [], balls = [];
+    for (let k = 0; k < 7; k++) planets.push({ r: RAD[k], th: k * 2.39996 + r() * 0.4, list: [] });
+    for (let i = 0; i < 36; i++) {
+      const p = planets[i % 7], spread = Math.min(2.4, 70 / p.r + 0.7);
+      let best = null;
+      for (let k = 0; k < 40; k++) {
+        const th = p.th + (r() - 0.5) * spread, rr = Math.max(26, Math.min(318, p.r + (r() - 0.5) * 44));
+        const x = rr * Math.cos(th), y = rr * Math.sin(th);
+        best = { r0: rr, th0: th, x, y };
+        if (balls.every((b) => (b.x - x) ** 2 + (b.y - y) ** 2 > 34 * 34)) break;
+      }
+      best.rad = 13 + r() * 3;
+      best.c = i < 18 ? 0 : 1 + ((i - 18) % 3);
+      best.i = i;
+      balls.push(best);
+      p.list.push(best);
+    }
+    const off = (j, d) => j === 0 ? [0, 0] : [d * Math.sqrt(j) * Math.cos(j * 2.39996), d * Math.sqrt(j) * Math.sin(j * 2.39996)];
+    const mean = (arr, f) => arr.reduce((a, b) => a + f(b), 0) / arr.length;
+    for (const p of planets) {
+      const list = p.list.slice().sort((a, b) => a.th0 - b.th0), half = Math.ceil(list.length / 2);
+      [list.slice(0, half), list.slice(half)].forEach((sub) => {
+        const r1 = mean(sub, (b) => b.r0), th1 = mean(sub, (b) => b.th0);
+        sub.forEach((b, j) => { b.r1 = r1; b.th1 = th1; b.o1 = off(j, 13); });
+      });
+      const r2 = mean(list, (b) => b.r0), th2 = mean(list, (b) => b.th0);
+      list.forEach((b, j) => { b.r2 = r2; b.th2 = th2; b.o2 = off(j, 12.5); });
+    }
+    W._d = { balls, PHI1: 1.0, PHI2: 0.75 };
+    return W._d;
+  },
+  // Where a piece sits: m1 and m2 are how far rounds 1 and 2 have gone, phi how far the whole disk has turned (clockwise).
+  pos(b, m1, m2, phi) {
+    let r = b.r0 + (b.r1 - b.r0) * m1, th = b.th0 + (b.th1 - b.th0) * m1, ox = b.o1[0] * m1, oy = b.o1[1] * m1;
+    r += (b.r2 - r) * m2; th += (b.th2 - th) * m2; ox += (b.o2[0] - ox) * m2; oy += (b.o2[1] - oy) * m2;
+    const a = th + phi, c = Math.cos(phi), s = Math.sin(phi);
+    return [W.CX + r * Math.cos(a) + ox * c - oy * s, W.CY + r * Math.sin(a) + ox * s + oy * c];
+  },
+  // The pieces as drawings: shadows underneath, then each ball with its highlight.
+  dustLayer(kit, cls) {
+    const d = W.dust(kit), els = [], shs = [];
+    const markup = '<g class="' + cls + '-shadows">' + d.balls.map((b) => '<circle r="' + b.rad.toFixed(1) + '" style="fill:rgba(0,0,0,.2)"/>').join('') + '</g>' +
+      '<g class="' + cls + '">' + d.balls.map((b) => '<g><circle r="' + b.rad.toFixed(1) + '" style="fill:' + W.CLAY[b.c] + '"/><circle cx="' + (-b.rad * 0.35).toFixed(1) + '" cy="' + (-b.rad * 0.38).toFixed(1) + '" r="' + (b.rad * 0.32).toFixed(1) + '" style="fill:color-mix(in srgb, ' + W.CLAY[b.c] + ' 40%, var(--ground));opacity:.85"/></g>').join('') + '</g>';
+    return {
+      markup, balls: d.balls,
+      bind(root) {
+        root.querySelector('.' + cls + '-shadows').querySelectorAll('circle').forEach((e) => shs.push(e));
+        Array.from(root.querySelector('.' + cls).children).forEach((e) => els.push(e));
+      },
+      place(i, x, y, s, o) {
+        els[i].setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
+        shs[i].setAttribute('transform', 'translate(' + (x + 3).toFixed(1) + ' ' + (y + 4).toFixed(1) + ') scale(' + s.toFixed(3) + ')');
+        els[i].style.opacity = o; shs[i].style.opacity = o;
+      },
+    };
+  },
+  // A see-through palm seen from above, its centre at (0,0), so a scene moves it with one transform.
+  hand(cls) {
+    return '<g class="' + cls + '"><g style="opacity:.3;fill:var(--second)">' +
+      '<rect x="-82" y="-60" width="164" height="156" rx="64"/>' +
+      '<rect x="-80" y="-150" width="36" height="118" rx="18"/><rect x="-38" y="-176" width="38" height="140" rx="19"/>' +
+      '<rect x="6" y="-166" width="36" height="130" rx="18"/><rect x="48" y="-136" width="32" height="104" rx="16"/>' +
+      '<rect x="-20" y="-18" width="38" height="112" rx="19" transform="translate(-96 0) rotate(-42)"/></g></g>';
+  },
+  // The path the hand travels, with a tip that shows which way.
+  guide(cls) {
+    return '<g class="' + cls + '"><circle cx="' + W.CX + '" cy="' + W.CY + '" r="455" style="fill:none;stroke:var(--guide);stroke-width:6;stroke-dasharray:18 20;stroke-linecap:round"/>' +
+      '<path class="' + cls + '-tip" d="M26 0 L-16 -22 L-16 22 Z" style="fill:var(--accent)"/></g>';
+  },
+  // Moves the guide's tip to angle a on the circle, pointing clockwise.
+  tip(el, a) {
+    const x = W.CX + 455 * Math.cos(a), y = W.CY + 455 * Math.sin(a);
+    el.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ((a + Math.PI / 2) * 180 / Math.PI).toFixed(1) + ')');
+  },
+  // The table, plate and lumps behind every scene, plus the words card.
+  scene(kit, id, extra) {
+    return '<div class="ground"><svg class="art ' + id + '-table" viewBox="0 0 1920 1080">' + W.desk(kit) + W.lumps(id + '-lump') + W.plate(id + '-plate') + (extra || '') + '</svg><div class="edge"></div><div class="card"></div></div>';
+  },
+  // A point on the table as the camera's push shows it.
+  z(z, x, y) { return [W.CX + (x - W.CX) * z, W.CY + (y - W.CY) * z]; },
+  // Keeps a callout bubble on the table, clear of the lumps and the words card.
+  clampB(x, y) { return [Math.max(360, Math.min(990, x)), Math.max(60, Math.min(1000, y))]; },
+  // A callout's pointer: a dotted line and a ring round the thing it names. The bubble is an HTML box in the scene.
+  callPtr(cls) {
+    return '<g class="' + cls + '"><path class="' + cls + '-line" style="fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:2 13"/>' +
+      '<circle class="' + cls + '-ring" r="24" vector-effect="non-scaling-stroke" style="fill:none;stroke:var(--accent);stroke-width:5"/></g>';
+  },
+  bindCall(root, cls) {
+    const q = (s) => root.querySelector(s);
+    return { box: q('.' + cls + '-box'), g: q('.' + cls), line: q('.' + cls + '-line'), ring: q('.' + cls + '-ring') };
+  },
+  // Shows a callout from t0 to t1: the bubble pops in at b, the dotted line draws to the ring of radius R round p.
+  showCall(k, c, t, t0, t1, b, p, R) {
+    const d = k.eo(k.seg(t, t0 + 0.15, t0 + 0.6)), o = k.eo(k.seg(t, t0, t0 + 0.25)) * (1 - k.ei(k.seg(t, t1 - 0.35, t1)));
+    const s = 0.7 + 0.3 * k.eob(k.seg(t, t0, t0 + 0.45), 1.7);
+    c.box.style.transform = 'translate(' + b[0].toFixed(1) + 'px,' + b[1].toFixed(1) + 'px) translate(-50%,-50%) scale(' + s.toFixed(3) + ')';
+    c.box.style.opacity = o;
+    const dx = p[0] - b[0], dy = p[1] - b[1], L = Math.hypot(dx, dy) || 1, ex = p[0] - dx / L * (R + 6), ey = p[1] - dy / L * (R + 6);
+    c.line.setAttribute('d', 'M' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' L' + (b[0] + (ex - b[0]) * d).toFixed(1) + ' ' + (b[1] + (ey - b[1]) * d).toFixed(1));
+    c.ring.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') scale(' + (R / 24 * Math.max(0.01, d) * (1 + 0.06 * Math.sin(t * 4))).toFixed(3) + ')');
+    c.g.style.opacity = o;
+  },
+};
+
+</script>
+<script>
+RUN("open", "What you need", 6, function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+kit.scene('open', {
+  init(kit) {
+    kit.stage.append(kit.h(W.scene(kit, 'open')));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><h1 class="line" style="font-size:96px">From Dust to Planets</h1><p class="sub open-sub">Modeling accretion with Play-Doh</p></div>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;bottom:150px;width:540px"><p class="note open-note">You need: a paper plate and Play-Doh in 4 colors.</p></div>'));
+    kit.stage.append(kit.h('<svg class="art open-calls" viewBox="0 0 1920 1080">' + W.callPtr('open-a') + W.callPtr('open-b') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call open-a-box"><p class="call-text">Paper plate</p></div>'));
+    kit.stage.append(kit.h('<div class="call open-b-box"><p class="call-text">Play-Doh in 4 colors</p></div>'));
+    kit.stage.append(kit.h('<div class="open-play" style="position:absolute;left:700px;top:540px;width:0;height:0"><svg viewBox="-160 -160 320 320" style="position:absolute;left:-160px;top:-160px;width:320px;height:320px;overflow:visible"><circle cx="8" cy="12" r="140" style="fill:rgba(0,0,0,.22)"/><circle r="140" style="fill:var(--accent)"/><circle r="122" style="fill:none;stroke:var(--ground);stroke-width:8;opacity:.55"/><path d="M-40 -66 L76 0 L-40 66 Z" style="fill:var(--ground);stroke:var(--ground);stroke-width:14;stroke-linejoin:round"/></svg><p class="open-press" style="position:absolute;left:-250px;top:170px;width:500px;margin:0;text-align:center;font-family:var(--display, var(--sans, system-ui, sans-serif));font-size:56px;font-weight:700">Press play</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.play = q('.open-play');
+    this.ca = W.bindCall(kit.stage, 'open-a');
+    this.cb = W.bindCall(kit.stage, 'open-b');
+    Object.assign(this, { table: q('.open-table'), line: q('.line'), sub: q('.open-sub'), note: q('.open-note'),
+      lumps: [0, 1, 2, 3].map((i) => q('.open-lump-' + i)) });
+    this.table.style.transformOrigin = '700px 540px';
+  },
+  render(t) {
+    this.table.style.transform = 'scale(' + lerp(1.0, 1.025, eio(seg(t, 0, 6))) + ')';
+    this.lumps.forEach((g, i) => {
+      const p = W.LUMP[i], pop = 0.94 + 0.06 * kit.eob(seg(t, 0.5 + i * 0.25, 1.1 + i * 0.25), 1.6), s = pop * (1 + 0.015 * Math.sin(t * 2.1 + i));
+      g.setAttribute('transform', 'translate(' + p[0] + ' ' + p[1] + ') scale(' + s.toFixed(3) + ')');
+    });
+    TextFx.fadeFromRight(this.line, t, -0.5);
+    const a = eo(seg(t, 0.8, 1.4));
+    this.sub.style.opacity = a;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, a) + 'px)';
+    const b = eo(seg(t, 1.8, 2.4));
+    this.note.style.opacity = b;
+    this.note.style.transform = 'translateX(' + lerp(28, 0, b) + 'px)';
+    const zz = lerp(1.0, 1.025, eio(seg(t, 0, 6)));
+    W.showCall(kit, this.ca, t, 1.0, 3.4, [400, 80], W.z(zz, 600, 172), 26);
+    W.showCall(kit, this.cb, t, 2.8, 5.8, [440, 1000], W.z(zz, 130, 822), 82);
+    // The big play button sits on the first frame, then grows and fades as the film starts.
+    const go = eo(seg(t, 0.2, 0.7));
+    this.play.style.opacity = 1 - go;
+    this.play.style.transform = 'scale(' + ((1 + 0.12 * go) * (1 + 0.02 * Math.sin(t * 3))).toFixed(3) + ')';
+  },
+});
+
+});
+RUN("nebula", "Step 1", 5.5, function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+Object.assign(W, {
+  // A piece arcs from its lump to its spot on the plate, starting at t0, and lands with a little squash.
+  flyIn(k, dl, b, t, t0) {
+    const [x1, y1] = W.pos(b, 0, 0, 0), src = W.LUMP[b.c], q = k.seg(t, t0, t0 + 0.55), e = k.eio(q);
+    const x = k.lerp(src[0] + 40, x1, e), y = k.lerp(src[1], y1, e) - 150 * Math.sin(Math.PI * e);
+    const s = 0.65 + 0.35 * k.eob(k.seg(t, t0, t0 + 0.75), 1.8);
+    dl.place(b.i, x, y, s, k.eo(k.seg(t, t0, t0 + 0.12)));
+  },
+  // Sets each lump's size, with a slow breath so the table never freezes.
+  setLumps(gs, sc, t) {
+    gs.forEach((g, i) => {
+      const p = W.LUMP[i], s = sc[i] * (1 + 0.012 * Math.sin(t * 2.1 + i));
+      g.setAttribute('transform', 'translate(' + p[0] + ' ' + p[1] + ') scale(' + s.toFixed(3) + ')');
+    });
+  },
+});
+kit.scene('nebula', {
+  init(kit) {
+    this.dl = W.dustLayer(kit, 'nebula-dust');
+    kit.stage.append(kit.h(W.scene(kit, 'nebula')));
+    kit.stage.append(kit.h('<svg class="art nebula-pieces" viewBox="0 0 1920 1080">' + this.dl.markup + '</svg>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><p class="tag nebula-tag">Step 1</p><h2 class="line" style="font-size:62px">Roll 15–20 pea-size balls of one color.</h2><p class="sub nebula-sub">This is your nebula: interstellar dust.</p></div>'));
+    kit.stage.append(kit.h('<svg class="art nebula-calls" viewBox="0 0 1920 1080">' + W.callPtr('nebula-a') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call nebula-a-box"><p class="call-text">All one color</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.ca = W.bindCall(kit.stage, 'nebula-a');
+    this.topB = this.dl.balls.filter((b) => b.c === 0).reduce((a, b) => W.pos(b, 0, 0, 0)[1] < W.pos(a, 0, 0, 0)[1] ? b : a);
+    this.dl.bind(q('.nebula-pieces'));
+    Object.assign(this, { table: q('.nebula-table'), pieces: q('.nebula-pieces'), tag: q('.nebula-tag'), line: q('.line'), sub: q('.nebula-sub'),
+      lumps: [0, 1, 2, 3].map((i) => q('.nebula-lump-' + i)), blue: this.dl.balls.filter((b) => b.c === 0) });
+    this.table.style.transformOrigin = this.pieces.style.transformOrigin = '700px 540px';
+  },
+  render(t, kit) {
+    const z = 'scale(' + lerp(1, 1.015, eio(seg(t, 0, 5.5))).toFixed(4) + ')';
+    this.table.style.transform = z;
+    this.pieces.style.transform = z;
+    W.setLumps(this.lumps, [lerp(1, 0.82, eio(seg(t, 0.5, 3.4))), 1, 1, 1], t);
+    for (const b of this.dl.balls) if (b.c !== 0) this.dl.place(b.i, 0, 0, 1, 0);
+    this.blue.forEach((b, n) => W.flyIn(kit, this.dl, b, t, 0.5 + n * 0.15));
+    const a = eo(seg(t, -0.3, 0.2));
+    this.tag.style.opacity = a;
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    const c = eo(seg(t, 1.5, 2.1));
+    this.sub.style.opacity = c;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, c) + 'px)';
+    const zz = lerp(1, 1.015, eio(seg(t, 0, 5.5))), p = W.z(zz, ...W.pos(this.topB, 0, 0, 0));
+    W.showCall(kit, this.ca, t, 3.7, 5.5, W.clampB(p[0] + 60, p[1] - 170), p, 26);
+  },
+});
+
+});
+RUN("elements", "Step 2", 7, function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+kit.scene('elements', {
+  init(kit) {
+    this.dl = W.dustLayer(kit, 'elements-dust');
+    kit.stage.append(kit.h(W.scene(kit, 'elements')));
+    kit.stage.append(kit.h('<svg class="art elements-pieces" viewBox="0 0 1920 1080">' + this.dl.markup + '</svg>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><p class="tag elements-tag">Step 2</p><h2 class="line" style="font-size:62px">Add 15–20 more in 3 or 4 other colors.</h2><p class="sub elements-sub">Each color is dust made of a different element.</p></div>'));
+    kit.stage.append(kit.h('<div class="count elements-count"><p class="count-label">Count your pieces</p><p class="count-num elements-num">36</p></div>'));
+    kit.stage.append(kit.h('<svg class="art elements-calls" viewBox="0 0 1920 1080">' + W.callPtr('elements-a') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call elements-a-box"><p class="call-text">New color = new element</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.ca = W.bindCall(kit.stage, 'elements-a');
+    this.botB = this.dl.balls.filter((b) => b.c === 1).reduce((a, b) => W.pos(b, 0, 0, 0)[1] > W.pos(a, 0, 0, 0)[1] ? b : a);
+    this.dl.bind(q('.elements-pieces'));
+    Object.assign(this, { table: q('.elements-table'), pieces: q('.elements-pieces'), tag: q('.elements-tag'), line: q('.line'), sub: q('.elements-sub'),
+      count: q('.elements-count'), num: q('.elements-num'), lumps: [0, 1, 2, 3].map((i) => q('.elements-lump-' + i)),
+      blue: this.dl.balls.filter((b) => b.c === 0), rest: this.dl.balls.filter((b) => b.c !== 0) });
+    this.table.style.transformOrigin = this.pieces.style.transformOrigin = '700px 540px';
+  },
+  render(t, kit) {
+    const z = 'scale(' + lerp(1.015, 1.03, eio(seg(t, 0, 7))).toFixed(4) + ')';
+    this.table.style.transform = z;
+    this.pieces.style.transform = z;
+    const used = [0, 1, 2, 3].map((c) => c === 0 ? 0.82 : lerp(1, 0.85, eio(seg(t, 0.3 + (c - 1) * 0.17, 3.4 + (c - 1) * 0.17))));
+    W.setLumps(this.lumps, used, t);
+    for (const b of this.blue) { const p = W.pos(b, 0, 0, 0); this.dl.place(b.i, p[0], p[1], 1, 1); }
+    this.rest.forEach((b, n) => W.flyIn(kit, this.dl, b, t, 0.3 + n * 0.17));
+    this.tag.style.opacity = eo(seg(t, -0.3, 0.2));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    const c = eo(seg(t, 1.6, 2.2));
+    this.sub.style.opacity = c;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, c) + 'px)';
+    const k = eo(seg(t, 4.0, 4.5));
+    this.count.style.opacity = k;
+    this.count.style.transform = 'translateY(' + lerp(30, 0, k) + 'px)';
+    kit.count(this.num, t, 4.2, 5.6, { from: 18 });
+    const zz = lerp(1.015, 1.03, eio(seg(t, 0, 7))), p = W.z(zz, ...W.pos(this.botB, 0, 0, 0));
+    W.showCall(kit, this.ca, t, 3.9, 6.9, W.clampB(p[0] - 40, p[1] + 170), p, 26);
+  },
+});
+
+});
+RUN("round1", "Step 3", 9.5, function (kit) {
+const { seg, eo, ei, eio, lerp, TextFx } = kit;
+Object.assign(W, {
+  // The palm circling clockwise: turns made between t0 and t1, starting at the top of the plate; returns the angle.
+  circle(k, hand, tipEl, guideEl, t, t0, t1, turns, show) {
+    const a = -Math.PI / 2 + 2 * Math.PI * turns * k.eio(k.seg(t, t0, t1));
+    const x = W.CX + 170 * Math.cos(a), y = W.CY + 170 * Math.sin(a);
+    const s = lerp(1.1, 1, k.eo(k.seg(t, show[0], show[0] + 0.5))) * lerp(1, 1.08, k.ei(k.seg(t, show[1], show[1] + 0.5)));
+    hand.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (6 * Math.sin(a)).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
+    const o = k.eo(k.seg(t, show[0], show[0] + 0.4)) * (1 - k.ei(k.seg(t, show[1], show[1] + 0.5)));
+    hand.style.opacity = o;
+    guideEl.style.opacity = o;
+    W.tip(tipEl, a);
+    return a;
+  },
+});
+kit.scene('round1', {
+  init(kit) {
+    this.dl = W.dustLayer(kit, 'round1-dust');
+    kit.stage.append(kit.h(W.scene(kit, 'round1')));
+    kit.stage.append(kit.h('<svg class="art round1-pieces" viewBox="0 0 1920 1080">' + this.dl.markup + '</svg>'));
+    kit.stage.append(kit.h('<svg class="art round1-top" viewBox="0 0 1920 1080">' + W.guide('round1-guide') + '<g class="round1-palm">' + W.hand('round1-hand') + '</g></svg>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><p class="tag round1-tag">Step 3</p><h2 class="line" style="font-size:54px">Press gently with your palm and circle 3 or 4 times.</h2><p class="sub round1-sub">Always go the same direction.</p><p class="note round1-note">Pieces sticking together is called accretion.</p></div>'));
+    kit.stage.append(kit.h('<div class="count round1-count"><p class="count-label">Pieces on the plate</p><p class="count-num round1-num">14</p></div>'));
+    kit.stage.append(kit.h('<svg class="art round1-calls" viewBox="0 0 1920 1080">' + W.callPtr('round1-a') + W.callPtr('round1-b') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call round1-a-box"><p class="call-text">Same direction!</p></div>'));
+    kit.stage.append(kit.h('<div class="call round1-b-box"><p class="call-text">Look! They stick together.</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.ca = W.bindCall(kit.stage, 'round1-a');
+    this.cb = W.bindCall(kit.stage, 'round1-b');
+    const P1 = W.dust(kit).PHI1;
+    this.clumpB = this.dl.balls.filter((b) => b.o1[0] === 0 && b.o1[1] === 0).reduce((a, b) => W.pos(b, 1, 0, P1)[1] > W.pos(a, 1, 0, P1)[1] ? b : a);
+    this.dl.bind(q('.round1-pieces'));
+    Object.assign(this, { table: q('.round1-table'), pieces: q('.round1-pieces'), top: q('.round1-top'), tag: q('.round1-tag'), line: q('.line'),
+      sub: q('.round1-sub'), note: q('.round1-note'), num: q('.round1-num'), hand: q('.round1-palm'), guide: q('.round1-guide'),
+      tip: q('.round1-guide-tip'), lumps: [0, 1, 2, 3].map((i) => q('.round1-lump-' + i)) });
+    this.table.style.transformOrigin = this.pieces.style.transformOrigin = this.top.style.transformOrigin = '700px 540px';
+  },
+  render(t, kit) {
+    const z = 'scale(' + lerp(1.03, 1.04, eio(seg(t, 0, 9.5))).toFixed(4) + ')';
+    this.table.style.transform = this.pieces.style.transform = this.top.style.transform = z;
+    W.setLumps(this.lumps, [0.82, 0.85, 0.85, 0.85], t);
+    W.circle(kit, this.hand, this.tip, this.guide, t, 1.0, 6.6, 3.5, [0.5, 6.8]);
+    const d = W.dust(kit), m1 = eio(seg(t, 1.2, 6.4)), phi = d.PHI1 * eio(seg(t, 1.0, 6.6));
+    for (const b of this.dl.balls) { const p = W.pos(b, m1, 0, phi); this.dl.place(b.i, p[0], p[1], 1, 1); }
+    kit.count(this.num, t, 1.6, 6.2, { from: 36 });
+    this.tag.style.opacity = eo(seg(t, -0.3, 0.2));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    const c = eo(seg(t, 1.8, 2.4));
+    this.sub.style.opacity = c;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, c) + 'px)';
+    const n = eo(seg(t, 6.7, 7.3));
+    this.note.style.opacity = n;
+    this.note.style.transform = 'translateX(' + lerp(28, 0, n) + 'px)';
+    const zz = lerp(1.03, 1.04, eio(seg(t, 0, 9.5)));
+    W.showCall(kit, this.ca, t, 1.2, 4.0, [360, 66], W.z(zz, 439, 167), 22);
+    const pc = W.z(zz, ...W.pos(this.clumpB, m1, 0, phi)), pf = W.z(zz, ...W.pos(this.clumpB, 1, 0, d.PHI1));
+    W.showCall(kit, this.cb, t, 4.3, 7.1, W.clampB(pf[0], pf[1] + 200), pc, 42);
+  },
+});
+
+});
+RUN("round2", "Step 4", 9, function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+kit.scene('round2', {
+  init(kit) {
+    this.dl = W.dustLayer(kit, 'round2-dust');
+    kit.stage.append(kit.h(W.scene(kit, 'round2')));
+    kit.stage.append(kit.h('<svg class="art round2-pieces" viewBox="0 0 1920 1080">' + this.dl.markup + '</svg>'));
+    kit.stage.append(kit.h('<svg class="art round2-top" viewBox="0 0 1920 1080">' + W.guide('round2-guide') + '<g class="round2-palm">' + W.hand('round2-hand') + '</g></svg>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><p class="tag round2-tag">Step 4</p><h2 class="line" style="font-size:54px">Repeat: circle 3 or 4 more times.</h2><p class="sub round2-sub">Same direction as before.</p><p class="note round2-note">Fewer collisions this time. Each planet already swept up the dust in its path.</p></div>'));
+    kit.stage.append(kit.h('<div class="count round2-count"><p class="count-label">Pieces on the plate</p><p class="count-num round2-num">7</p></div>'));
+    kit.stage.append(kit.h('<svg class="art round2-calls" viewBox="0 0 1920 1080">' + W.callPtr('round2-a') + W.callPtr('round2-b') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call round2-a-box"><p class="call-text">Only a few join now</p></div>'));
+    kit.stage.append(kit.h('<div class="call round2-b-box"><p class="call-text">This planet cleared its path</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.ca = W.bindCall(kit.stage, 'round2-a');
+    this.cb = W.bindCall(kit.stage, 'round2-b');
+    const dd = W.dust(kit), P = dd.PHI1 + dd.PHI2, cs = this.dl.balls.filter((b) => b.o2[0] === 0 && b.o2[1] === 0);
+    this.pa = cs.reduce((a, b) => W.pos(b, 1, 1, P)[1] > W.pos(a, 1, 1, P)[1] ? b : a);
+    const left = cs.filter((b) => b !== this.pa && W.pos(b, 1, 1, P)[0] < 820);
+    this.pb = (left.length ? left : cs).reduce((a, b) => b.r2 > a.r2 ? b : a);
+    this.dl.bind(q('.round2-pieces'));
+    Object.assign(this, { table: q('.round2-table'), pieces: q('.round2-pieces'), top: q('.round2-top'), tag: q('.round2-tag'), line: q('.line'),
+      sub: q('.round2-sub'), note: q('.round2-note'), num: q('.round2-num'), hand: q('.round2-palm'), guide: q('.round2-guide'),
+      tip: q('.round2-guide-tip'), lumps: [0, 1, 2, 3].map((i) => q('.round2-lump-' + i)) });
+    this.table.style.transformOrigin = this.pieces.style.transformOrigin = this.top.style.transformOrigin = '700px 540px';
+  },
+  render(t, kit) {
+    const z = 'scale(' + lerp(1.04, 1.05, eio(seg(t, 0, 9))).toFixed(4) + ')';
+    this.table.style.transform = this.pieces.style.transform = this.top.style.transform = z;
+    W.setLumps(this.lumps, [0.82, 0.85, 0.85, 0.85], t);
+    W.circle(kit, this.hand, this.tip, this.guide, t, 1.0, 5.4, 3, [0.5, 5.6]);
+    const d = W.dust(kit), m2 = eio(seg(t, 1.2, 5.2)), phi = d.PHI1 + d.PHI2 * eio(seg(t, 1.0, 5.4));
+    for (const b of this.dl.balls) { const p = W.pos(b, 1, m2, phi); this.dl.place(b.i, p[0], p[1], 1, 1); }
+    kit.count(this.num, t, 1.6, 5.0, { from: 14 });
+    this.tag.style.opacity = eo(seg(t, -0.3, 0.2));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    const c = eo(seg(t, 1.4, 2.0));
+    this.sub.style.opacity = c;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, c) + 'px)';
+    const n = eo(seg(t, 3.3, 3.9));
+    this.note.style.opacity = n;
+    this.note.style.transform = 'translateX(' + lerp(28, 0, n) + 'px)';
+    const zz = lerp(1.04, 1.05, eio(seg(t, 0, 9))), P = d.PHI1 + d.PHI2;
+    const pa = W.z(zz, ...W.pos(this.pa, 1, m2, phi)), fa = W.z(zz, ...W.pos(this.pa, 1, 1, P));
+    W.showCall(kit, this.ca, t, 2.0, 5.0, W.clampB(fa[0], fa[1] + 210), pa, 50);
+    const fb = W.z(zz, ...W.pos(this.pb, 1, 1, P)), ux = fb[0] - W.CX, uy = fb[1] - W.CY, ul = Math.hypot(ux, uy) || 1;
+    W.showCall(kit, this.cb, t, 5.4, 8.8, W.clampB(fb[0] + ux / ul * 240, fb[1] + uy / ul * 240), fb, 50);
+  },
+});
+
+});
+RUN("mix", "Step 5", 6, function (kit) {
+const { seg, eo, eio, lerp, TextFx } = kit;
+kit.scene('mix', {
+  init(kit) {
+    this.dl = W.dustLayer(kit, 'mix-dust');
+    const d = W.dust(kit), phi = d.PHI1 + d.PHI2, seen = {};
+    this.centers = [];
+    for (const b of d.balls) {
+      const k = b.i % 7;
+      if (!seen[k]) { seen[k] = 1; this.centers[k] = [W.CX + b.r2 * Math.cos(b.th2 + phi), W.CY + b.r2 * Math.sin(b.th2 + phi), b.r2]; }
+    }
+    const lanes = this.centers.map((c) => '<circle cx="' + W.CX + '" cy="' + W.CY + '" r="' + c[2].toFixed(1) + '" style="fill:none;stroke:color-mix(in srgb, var(--second) 30%, transparent);stroke-width:3;stroke-dasharray:6 12"/>').join('');
+    kit.stage.append(kit.h(W.scene(kit, 'mix')));
+    kit.stage.append(kit.h('<svg class="art mix-pieces" viewBox="0 0 1920 1080"><g class="mix-lanes">' + lanes + '</g>' + this.dl.markup + '</svg>'));
+    kit.stage.append(kit.h('<div class="words" style="left:1270px;top:150px;width:540px"><p class="tag mix-tag">Step 5</p><h2 class="line" style="font-size:62px">Look at your planets.</h2><p class="sub mix-sub">Each is a different mix and size.</p></div>'));
+    kit.stage.append(kit.h('<div class="count mix-count"><p class="count-label">Pieces on the plate</p><p class="count-num">7</p></div>'));
+    kit.stage.append(kit.h('<svg class="art mix-calls" viewBox="0 0 1920 1080">' + W.callPtr('mix-a') + '</svg>'));
+    kit.stage.append(kit.h('<div class="call mix-a-box"><p class="call-text">Look: mixed colors!</p></div>'));
+    const q = (s) => kit.stage.querySelector(s);
+    this.ca = W.bindCall(kit.stage, 'mix-a');
+    const cs = this.dl.balls.filter((b) => b.o2[0] === 0 && b.o2[1] === 0);
+    const nc = (k) => new Set(this.dl.balls.filter((b) => b.i % 7 === k).map((b) => b.c)).size;
+    const pool = cs.filter((b) => W.pos(b, 1, 1, phi)[0] < 820);
+    this.pm = (pool.length ? pool : cs).reduce((a, b) => nc(b.i % 7) > nc(a.i % 7) ? b : a);
+    this.dl.bind(q('.mix-pieces'));
+    Object.assign(this, { table: q('.mix-table'), pieces: q('.mix-pieces'), lanes: q('.mix-lanes'), tag: q('.mix-tag'), line: q('.line'), sub: q('.mix-sub'),
+      lumps: [0, 1, 2, 3].map((i) => q('.mix-lump-' + i)), phi: phi });
+    this.table.style.transformOrigin = this.pieces.style.transformOrigin = '700px 540px';
+  },
+  render(t, kit) {
+    const z = 'scale(' + lerp(1.05, 1.28, eio(seg(t, 0.3, 4.6))).toFixed(4) + ')';
+    this.table.style.transform = this.pieces.style.transform = z;
+    W.setLumps(this.lumps, [0.82, 0.85, 0.85, 0.85], t);
+    this.lanes.style.opacity = eo(seg(t, 1.2, 2.0));
+    for (const b of this.dl.balls) {
+      const k = b.i % 7, c = this.centers[k], p = W.pos(b, 1, 1, this.phi);
+      const w = seg(t, 0.8 + k * 0.4, 1.6 + k * 0.4), s = 1 + 0.12 * Math.sin(Math.PI * w) + 0.015 * Math.sin(t * 2 + k);
+      this.dl.place(b.i, c[0] + (p[0] - c[0]) * s, c[1] + (p[1] - c[1]) * s, s, 1);
+    }
+    this.tag.style.opacity = eo(seg(t, -0.3, 0.2));
+    TextFx.fadeFromRight(this.line, t, 0.1);
+    const a = eo(seg(t, 1.3, 1.9));
+    this.sub.style.opacity = a;
+    this.sub.style.transform = 'translateX(' + lerp(28, 0, a) + 'px)';
+    const zz = lerp(1.05, 1.28, eio(seg(t, 0.3, 4.6))), f = W.z(zz, ...W.pos(this.pm, 1, 1, this.phi)), ux = f[0] - W.CX, uy = f[1] - W.CY, ul = Math.hypot(ux, uy) || 1;
+    W.showCall(kit, this.ca, t, 1.0, 4.9, W.clampB(f[0] + ux / ul * 250, f[1] + uy / ul * 250), f, 46 * zz);
+  },
+});
+
+});
+</script>
+<script>
+(function () {
+  const list = window.__list, END = window.__total();
+  const player = document.getElementById('player'), stage = document.getElementById('stage');
+  const big = document.getElementById('bigplay'), biglabel = document.getElementById('biglabel');
+  const toggle = document.getElementById('toggle'), restart = document.getElementById('restart');
+  const scrub = document.getElementById('scrub'), time = document.getElementById('time'), steps = document.getElementById('steps');
+  let t = 0, playing = false, last = 0, current = -1;
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  function fit() { stage.style.transform = 'scale(' + (player.clientWidth / 1920) + ')'; }
+  window.addEventListener('resize', fit);
+
+  const stepBtns = list.map((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'step'; b.textContent = s.label;
+    b.addEventListener('click', (e) => { e.stopPropagation(); seek(s.start + 0.01); play(); });
+    steps.appendChild(b); return b;
+  });
+
+  function render() {
+    let i = list.findIndex((s) => t < s.start + s.dur); if (i < 0) i = list.length - 1;
+    const s = list[i];
+    if (i !== current) {
+      list.forEach((x, k) => x.box.classList.toggle('on', k === i));
+      stepBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+      current = i;
+    }
+    s.def.render(Math.min(t - s.start, s.dur), s.kit);
+    scrub.value = Math.round(t / END * 1000);
+    time.textContent = fmt(t) + ' / ' + fmt(END);
+  }
+  function frame(now) {
+    if (!playing) return;
+    t += Math.min(0.1, (now - last) / 1000); last = now;
+    if (t >= END) { t = END; render(); pause(true); return; }
+    render(); requestAnimationFrame(frame);
+  }
+  function play() {
+    if (t >= END) t = 0;
+    playing = true; big.hidden = true; toggle.textContent = 'Pause';
+    last = performance.now(); requestAnimationFrame(frame);
+  }
+  function pause(ended) {
+    playing = false; toggle.textContent = 'Play';
+    biglabel.textContent = ended ? 'Watch again' : 'Press play';
+    big.hidden = !(ended || t === 0);
+  }
+  function seek(x) { t = Math.max(0, Math.min(END, x)); if (!playing) big.hidden = t > 0; render(); }
+
+  big.addEventListener('click', (e) => { e.stopPropagation(); play(); });
+  player.addEventListener('click', () => playing ? pause() : play());
+  toggle.addEventListener('click', () => playing ? pause() : play());
+  restart.addEventListener('click', () => { seek(0); play(); });
+  scrub.addEventListener('input', () => { seek(scrub.value / 1000 * END); });
+  document.addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); playing ? pause() : play(); } });
+
+  function boot() {
+    list.forEach((s) => { if (s.def.init) s.def.init(s.kit); });
+    fit(); render();
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
+})();
+</script>
+</body>
+</html>
